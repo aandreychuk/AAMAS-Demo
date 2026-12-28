@@ -1,5 +1,5 @@
 import { onViewActivityChange } from './demo-view';
-import { selectedModel } from './demo-model';
+import { bindModelToggles, selectedModel } from './demo-model';
 import { OBS_RADIUS } from '../assembly/observation-layout';
 import { MAZE_COLORS, MAZE_HEIGHT, MAZE_MODEL_SLOTS, MAZE_WIDTH, cloneMazeConfig, defaultMazeConfig, mazePresetConfig, mazeX, mazeY, validateMazeConfig, type MazeConfig } from './maze-scenario';
 import { bestMazeAction as winner } from './maze-motion';
@@ -57,6 +57,7 @@ const observationWindow = element('#maze-observation');
 const observationLegend = element('#maze-observation-legend');
 const links = element<SVGSVGElement>('#maze-links');
 const source = element('#maze-source');
+bindModelToggles(document.body);
 const agentKicker = element('#maze-agent-kicker');
 const agentTitle = element('#maze-agent-title');
 const agentSummary = element('#maze-agent-summary');

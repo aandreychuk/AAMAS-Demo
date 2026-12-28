@@ -11,10 +11,12 @@ type BrowserProvider = 'webgpu' | 'wasm';
 type BrowserPolicySpec = {
   file: (slots: number) => string;
   webgpuFiles?: (slots: number) => readonly string[];
+  webgpu?: boolean;
   batched: boolean;
 };
 type BrowserSession = { session: ort.InferenceSession; provider: BrowserProvider };
 const sessions = new Map<string, Promise<BrowserSession>>();
+const wasmSessions = new Map<string, Promise<BrowserSession>>();
 let webgpuOrt: typeof ort | null = null;
 // Adding another browser policy only requires an asset and one entry here.
 const browserPolicies: Record<PolicyModel, BrowserPolicySpec> = {
@@ -27,7 +29,10 @@ const browserPolicies: Record<PolicyModel, BrowserPolicySpec> = {
       : [],
     batched: true,
   },
-  tmm: { file: slots => `agent13-tmm-${slots}.onnx`, batched: false },
+  // The Agent13 export contains integer/control-flow operators that are not
+  // reliably executable by ONNX Runtime Web's WebGPU provider. Keep TMM on
+  // WASM so changing models never stalls on a provider compilation attempt.
+  tmm: { file: slots => `agent13-tmm-${slots}.onnx`, webgpu: false, batched: false },
 };
 let configured = false;
 let webGpuAvailable: Promise<boolean> | null = null;
@@ -98,7 +103,7 @@ async function sessionFor(slots: number, model: PolicyModel): Promise<BrowserSes
     session = (async () => {
       const spec = browserPolicies[model];
       const candidates: Array<{ provider: BrowserProvider; name: string }> = [];
-      if (await hasWebGpu()) {
+      if (spec.webgpu !== false && await hasWebGpu()) {
         const optimized = spec.webgpuFiles?.(slots) ?? [];
         for (const name of optimized) candidates.push({ provider: 'webgpu', name });
         const regular = spec.file(slots);
@@ -123,7 +128,28 @@ async function sessionFor(slots: number, model: PolicyModel): Promise<BrowserSes
     });
     sessions.set(key, session);
   }
-  return session;
+  const result = await session;
+  // A cached session can come from either provider. Keep the reported
+  // provider tied to the session we actually return after a model switch.
+  selectedProvider = result.provider;
+  return result;
+}
+
+async function wasmSessionFor(slots: number, model: PolicyModel): Promise<BrowserSession> {
+  configureOrt();
+  const key = `${model}:${slots}`;
+  let session = wasmSessions.get(key);
+  if (!session) {
+    session = createSession(slots, model, 'wasm', browserPolicies[model].file(slots))
+      .catch(error => {
+        wasmSessions.delete(key);
+        throw error;
+      });
+    wasmSessions.set(key, session);
+  }
+  const result = await session;
+  selectedProvider = result.provider;
+  return result;
 }
 
 export function browserPolicySlots(count: number): number {
@@ -137,9 +163,9 @@ export async function prepareBrowserPolicy(slots: number, model: PolicyModel): P
 
 export async function runBrowserPolicy(
   slots: number, model: PolicyModel, observations: Int32Array, chat: Int32Array,
-): Promise<{ values: Float32Array; nativeMs: number }> {
+): Promise<{ values: Float32Array; nativeMs: number; provider: BrowserProvider }> {
   const started = performance.now();
-  const { session } = await sessionFor(slots, model);
+  let runtime = await sessionFor(slots, model);
   const obs = new BigInt64Array(observations.length);
   const neighborIds = new BigInt64Array(chat.length);
   const padding = new Uint8Array(chat.length);
@@ -161,10 +187,27 @@ export async function runBrowserPolicy(
       chat: new ort.Tensor('int64', neighborIds, [1, slots, CHAT_SLOTS]),
       neighbor_padding: new ort.Tensor('bool', padding, [1, slots, CHAT_SLOTS]),
     };
-  const result = await session.run(feeds);
+  let result: ort.InferenceSession.ReturnType;
+  try {
+    result = await runtime.session.run(feeds);
+  } catch (error) {
+    // Some models can be compiled by WebGPU but still contain an operator or
+    // tensor type that the provider cannot execute. Keep model switching live
+    // by replacing that cached session with the WASM implementation and retrying
+    // the same inference once.
+    if (runtime.provider !== 'webgpu') throw error;
+    runtime = await wasmSessionFor(slots, model);
+    const key = `${model}:${slots}`;
+    sessions.set(key, Promise.resolve(runtime));
+    result = await runtime.session.run(feeds);
+  }
   const output = result.action_probabilities;
   if (!output || output.data.length !== slots * ACTIONS) {
     throw new Error(`Unexpected browser ${model.toUpperCase()} output shape.`);
   }
-  return { values: Float32Array.from(output.data as Float32Array), nativeMs: Math.max(0.001, performance.now() - started) };
+  return {
+    values: Float32Array.from(output.data as Float32Array),
+    nativeMs: Math.max(0.001, performance.now() - started),
+    provider: runtime.provider,
+  };
 }

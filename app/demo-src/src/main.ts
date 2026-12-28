@@ -3526,7 +3526,6 @@ function setRuntimeConnection(): void {
 }
 
 window.addEventListener('demo:modelchange', () => {
-  if (!browserWorker) return;
   sendControl('model', { model: selectedModel() });
   setRuntimeConnection();
 });

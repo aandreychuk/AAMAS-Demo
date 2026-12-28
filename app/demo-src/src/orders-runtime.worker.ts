@@ -303,7 +303,18 @@ async function tick(single = false): Promise<void> {
     const memory = core.memory.buffer;
     const obs32 = new Int32Array(memory, core.observationsPointer(), modelSlots * OBS_TOKENS);
     const chat32 = new Int32Array(memory, core.chatPointer(), modelSlots * CHAT_SLOTS);
-    const { values, nativeMs: elapsed } = await runMlx('warehouse', modelSlots, model, obs32, chat32);
+    const result = await runMlx('warehouse', modelSlots, model, obs32, chat32);
+    const { values, nativeMs: elapsed } = result;
+    // Browser inference may downgrade a model from WebGPU to WASM after the
+    // first run if the graph contains an operator unsupported by WebGPU.
+    // Publish the effective provider so the UI does not claim the wrong device.
+    if (browserRuntimeEnabled() && 'provider' in result && result.provider) {
+      const device = result.provider === 'webgpu' ? 'WebGPU' : 'WebAssembly';
+      if (modelRuntime.device !== device) {
+        modelRuntime = { backend: 'ONNX Runtime Web', device };
+        post({ type: 'model', model, backend: modelRuntime.backend, backendAdapter: modelRuntime.device });
+      }
+    }
     // A late answer from a previous generation must not touch the new warehouse (01.5).
     if (generation !== sim.generation) return;
     if (sim.tick >= 5) {
