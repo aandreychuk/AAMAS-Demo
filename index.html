@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#091015">
+  <meta name="description" content="Follow an order through a simulated warehouse with 100 robots. Watch a breakdown, recovery and a live change in demand. A 4 minute 44 second demonstration.">
+  <title>MAPF Operations Deck · AAMAS 2027</title>
+  <link rel="icon" href="docs/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="docs/film.css">
+  <script src="docs/film.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <p><img width="22" height="22" src="docs/mark.svg" alt="">AAMAS 2027 <span>Demonstration</span></p>
+        <h1>MAPF Operations Deck</h1>
+      </div>
+      <a class="download" href="docs/demo.mov" download="MAPF-Operations-Deck.mov" aria-label="Download MOV, 96 MB">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+        </svg><span>Download </span>MOV
+      </a>
+    </header>
+    <div class="screen">
+      <video id="film" aria-label="MAPF Operations Deck demonstration" controls playsinline
+             preload="metadata" width="1280" height="720" poster="docs/warehouse.jpg">
+        <source src="docs/demo.mp4" type="video/mp4">
+        <source src="docs/demo.mov" type="video/quicktime">
+        <track kind="captions" label="English" srclang="en" src="docs/demo.en.vtt">
+        <a href="docs/demo.mp4">Open the demonstration video</a>
+      </video>
+      <button id="start" type="button" aria-label="Play demonstration" hidden>
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="currentColor" d="M8 5a2 2 0 0 1 3-1.73l19 11a2 2 0 0 1 0 3.46l-19 11A2 2 0 0 1 8 27Z"/>
+        </svg>
+        <span>04:44</span>
+      </button>
+    </div>
+    <nav aria-label="Film chapters" hidden>
+      <button data-time="0"><time datetime="PT0S">00:00</time>Robot failure</button>
+      <button data-time="20.65"><time datetime="PT21S">00:21</time>Order dispatch</button>
+      <button data-time="52.6"><time datetime="PT53S">00:53</time>Learned moves</button>
+      <button data-time="100.05"><time datetime="PT100S">01:40</time>Intervention</button>
+      <button data-time="165.6"><time datetime="PT166S">02:46</time>Layout &amp; load</button>
+      <button data-time="237.4"><time datetime="PT237S">03:57</time>Results</button>
+    </nav>
+    <p id="notice" role="status" hidden>Having trouble playing the film? <a href="docs/demo.mp4">Open MP4</a> or <a href="docs/demo.mov">download MOV</a>.</p>
+  </main>
+</body>
+</html>
+
+
