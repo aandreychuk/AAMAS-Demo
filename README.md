@@ -77,7 +77,7 @@ uv run --python 3.12 --with numpy node scripts/sim/cpu-policy.mjs --serve
 Open [the simulation on port 4192](http://127.0.0.1:4192/).
 This backend supports up to 100 robots. DMM uses ONNX Runtime Web with
 WebAssembly and TMM uses NumPy. Both evaluate the policies in FP32.
-See [CPU setup and validation](app/demo-src/scripts/sim/CPU_POLICY.md)
+See [CPU setup and validation](https://github.com/aandreychuk/AAMAS-Demo/blob/main/app/demo-src/scripts/sim/CPU_POLICY.md)
 for instructions with an existing Python installation.
 
 ### NVIDIA GPU on Windows or Linux
