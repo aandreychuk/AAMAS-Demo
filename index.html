@@ -47,6 +47,148 @@
       <button data-time="237.4"><time datetime="PT237S">03:57</time>Results</button>
     </nav>
     <p id="notice" role="status" hidden>Having trouble playing the film? <a href="docs/demo.mp4">Open MP4</a> or <a href="docs/demo.mov">download MOV</a>.</p>
+
+    <div class="page-actions" aria-label="Project resources">
+      <a class="action" href="https://github.com/aandreychuk/AAMAS-Demo">Source code</a>
+      <a class="action" href="#readme">README</a>
+      <a class="action" href="docs/demo.mp4" download>Download MP4</a>
+      <a class="action" href="docs/demo.mov" download>Download MOV</a>
+    </div>
+    <section class="readme" id="readme" aria-label="Project README">
+      <div class="readme-content">
+<h1 id="mapf-operations-deck">MAPF Operations Deck</h1>
+<p><strong>An interactive warehouse simulator for lifelong multi-agent pathfinding.</strong></p>
+<p><a href="https://aandreychuk.github.io/AAMAS-Demo/">Watch the 4:44 demonstration</a> · <a href="https://raw.githubusercontent.com/aandreychuk/AAMAS-Demo/main/docs/demo.mov">Download MOV</a> · <a href="docs/demo.en.vtt">English captions</a> · <a href="#run-locally">Run locally</a></p>
+<p><a href="https://aandreychuk.github.io/AAMAS-Demo/"><img alt="Warehouse with mobile robots, storage racks and packing arms along a central conveyor" src="docs/warehouse.jpg" /></a></p>
+<p>What happens to an order when a robot carrying one of its pallets breaks down?
+Follow the tow vehicle, find out which robot takes over, and track the order
+until its box leaves the conveyor. The rest of the warehouse keeps running.</p>
+<p>The default simulation starts with <strong>100 robots, 31 packing stations and 32
+product types</strong>. New orders arrive throughout the run. A single order can
+require several robots, pallets and trips.</p>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li><strong>Dispatch.</strong> A customer requests products. The dispatcher selects a
+   packing station, reserves stock, assigns pallets and robots, and chooses
+   where to return pallets after picking.</li>
+<li><strong>Movement.</strong> On each tick, the selected neural policy (DMM or TMM)
+   uses local observations and communication to rank moves, including
+   waiting. The WebAssembly planner uses priority inheritance with
+   backtracking (PIBT) to resolve conflicts before the robots move.</li>
+<li><strong>Fulfillment.</strong> Packing arms transfer goods to boxes. A box counts as
+   shipped when it exits the conveyor. The supply planner orders additional
+   inventory, reserves inbound buffer space and accounts for delivery time.
+   Robots bring pallets to refill docks.</li>
+</ol>
+<p>GitHub Pages hosts the video. The interactive simulator runs locally with
+the included inference weights. No training or hosted model service is required.</p>
+<h2 id="run-locally">Run locally</h2>
+<p>Use a recent desktop browser with WebGL, Node.js 24 or newer, pnpm 11.25.0
+and <a href="https://docs.astral.sh/uv/">uv</a> for the Python dependencies. The first
+setup downloads packages. Clone the repository and build the frontend in Bash.
+For a Windows build, see the <a href="#nvidia-gpu-on-windows-or-linux">PowerShell commands</a>.</p>
+<pre><code class="language-sh">git clone https://github.com/aandreychuk/AAMAS-Demo.git
+cd AAMAS-Demo
+(cd app/demo-src &amp;&amp; pnpm install --frozen-lockfile)
+bash app/build.sh
+</code></pre>
+<p>Choose one server. Keep it running while using the browser. Stop it with
+Ctrl+C. Each server serves both the built frontend and the policy endpoint.</p>
+<h3 id="apple-silicon">Apple silicon</h3>
+<pre><code class="language-sh">bash app/start.command
+</code></pre>
+<p>Open <a href="http://127.0.0.1:4191/">the simulation on port 4191</a>.
+MLX uses the integrated GPU through Metal. DMM runs in FP16 and TMM in FP32.
+The optional controller light uses the Swift compiler from the Xcode
+Command Line Tools. Set <code>FASTDMM_MLX_PORT</code> to change the port.</p>
+<h3 id="cpu">CPU</h3>
+<pre><code class="language-sh">cd app/demo-src
+uv run --python 3.12 --with numpy node scripts/sim/cpu-policy.mjs --serve
+</code></pre>
+<p>Open <a href="http://127.0.0.1:4192/">the simulation on port 4192</a>.
+This backend supports up to 100 robots. DMM uses ONNX Runtime Web with
+WebAssembly and TMM uses NumPy. Both evaluate the policies in FP32.
+See <a href="app/demo-src/scripts/sim/CPU_POLICY.md">CPU setup and validation</a>
+for instructions with an existing Python installation.</p>
+<h3 id="nvidia-gpu-on-windows-or-linux">NVIDIA GPU on Windows or Linux</h3>
+<p>Use Python with NumPy and a CUDA-enabled build of PyTorch. From the repository
+root, the following commands also work in PowerShell without Bash. They use
+the included WebAssembly core.</p>
+<pre><code class="language-powershell">cd app/demo-src
+pnpm install --frozen-lockfile
+pnpm exec tsc
+pnpm exec vite build --outDir ../site --emptyOutDir
+python -B scripts/sim/cuda_server.py
+</code></pre>
+<p>Open <a href="http://127.0.0.1:4193/">the simulation on port 4193</a>.</p>
+<h2 id="try-a-run">Try a run</h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>What to do</th>
+<th>What to watch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who handles an order?</td>
+<td>Choose <strong>Order</strong>, enter <code>A×2 B×1</code> and click <strong>Add</strong>.</td>
+<td>Find the order in <strong>Events</strong> and follow its trips to packing and shipment.</td>
+</tr>
+<tr>
+<td>Can another robot take over?</td>
+<td>Select a loaded robot. Use <strong>Take control</strong>, move with WASD, then choose <strong>Break &amp; tow</strong>.</td>
+<td>Follow the pallet and the failed robot separately. A handoff depends on the availability of a replacement.</td>
+</tr>
+<tr>
+<td>How does demand affect service?</td>
+<td>Start <strong>Uniform 350 · Central</strong> in <strong>Setup</strong>. Raise the target to 600 orders per 1,000 ticks under <strong>Incoming orders</strong>.</td>
+<td>Compare arrivals, shipments, open orders and shipping times in <strong>Telemetry</strong>.</td>
+</tr>
+<tr>
+<td>What changes when the movement policy changes?</td>
+<td>In <strong>Setup → Live controls</strong>, switch between DMM and TMM.</td>
+<td>The order queue stays in place. The dispatcher continues to assign work.</td>
+</tr>
+<tr>
+<td>Where does traffic build up?</td>
+<td>Open <strong>Layout</strong>, edit racks or arms, review in 3D and restart.</td>
+<td>Compare the busiest approaches to packing stations and refill docks.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="interpret-the-measurements">Interpret the measurements</h3>
+<p>A tick is one simulation step. Speed controls and inference time affect
+wall-clock playback. Shipping time counts ticks from order placement to
+conveyor exit. Recently shipped orders and open orders describe different
+populations. Read the shipping-time percentiles alongside the size and age of
+the open queue.</p>
+<p>For example, the edited central floor in the film received 595 orders and
+shipped 323 in the 1,000 ticks after demand increased. The open queue grew
+by 272, from 58 to 330. The two P95 readings use shipments in the final 100
+ticks of each window. These observations describe a single recorded run.
+For comparisons, start separate runs with the same layout, seed, incoming
+orders and intervention times.</p>
+<h2 id="tests-and-research-code">Tests and research code</h2>
+<p>After the build, run these checks from the repository root.</p>
+<pre><code class="language-sh">cd app/demo-src
+pnpm run test:browser-core
+pnpm run test:browser-model
+pnpm run test:sim
+uv run --python 3.12 --with numpy node scripts/sim/cpu-policy.mjs
+</code></pre>
+<p>The simulator suite covers dispatch, service, inventory and fault recovery.
+The final command checks DMM against reference actions and follows a manual
+order to shipment with each CPU policy.</p>
+<ul>
+<li><a href="app/demo-src/README.md">Simulator architecture, controls and source map</a></li>
+<li><a href="app/demo-src/docs/protocol.md">Worker protocol</a></li>
+<li><a href="app/demo-src/runtime/README.md">Model export and optional native tools</a></li>
+<li><a href="CREDITS.md">Model provenance and third-party notices</a></li>
+</ul>
+      </div>
+    </section>
   </main>
 </body>
 </html>

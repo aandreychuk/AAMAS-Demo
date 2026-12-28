@@ -82,6 +82,64 @@ time { display: block; margin-bottom: 5px; font: 13px var(--mono); color: #99acb
 nav button:is([aria-current], :hover) { border-color: var(--mint); color: white }
 nav button:is([aria-current], :hover) time { color: var(--mint) }
 #notice { margin-top: 15px }
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.page-actions .action {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #4f606a;
+  border-radius: 7px;
+  padding: 10px 14px;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  text-decoration: none;
+  background: #0d1b22;
+}
+.page-actions .action:hover,
+.page-actions .action:focus-visible {
+  color: var(--mint);
+  border-color: var(--mint);
+}
+.readme {
+  margin-top: 28px;
+  padding: clamp(20px, 3vw, 38px);
+  border: 1px solid #253942;
+  border-radius: 12px;
+  background: #0b171d;
+  color: #d8e2e7;
+}
+.readme-content { max-width: 88ch; margin: auto }
+.readme h1, .readme h2, .readme h3 {
+  color: #f3f7fa;
+  letter-spacing: -.025em;
+}
+.readme h1 { margin: 0 0 10px; font-size: clamp(26px, 3vw, 40px) }
+.readme h2 { margin: 30px 0 10px; font-size: clamp(21px, 2.2vw, 29px) }
+.readme h3 { margin: 24px 0 8px; font-size: 19px }
+.readme p, .readme ul, .readme ol { margin: 12px 0; line-height: 1.55 }
+.readme ul, .readme ol { padding-left: 1.5em }
+.readme a { color: var(--mint) }
+.readme img { display: block; max-width: 100%; height: auto; margin: 16px 0; border-radius: 8px }
+.readme pre {
+  overflow-x: auto;
+  margin: 16px 0;
+  padding: 14px 16px;
+  border: 1px solid #263c45;
+  border-radius: 7px;
+  background: #071015;
+  font: 13px/1.5 var(--mono);
+}
+.readme code { font-family: var(--mono); color: #b8f5e8 }
+.readme :not(pre) > code { padding: 2px 5px; border-radius: 4px; background: #14252d }
+.readme table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; margin: 16px 0 }
+.readme th, .readme td { padding: 9px 11px; border: 1px solid #2a414b; text-align: left; vertical-align: top }
+.readme th { color: #f3f7fa; background: #12242c }
+.readme blockquote { margin: 16px 0; padding-left: 16px; border-left: 3px solid var(--mint); color: #b7c9d1 }
 [hidden] { display: none !important }
 @media (max-width: 860px) {
   nav { grid-template-columns: repeat(3, 1fr) }
