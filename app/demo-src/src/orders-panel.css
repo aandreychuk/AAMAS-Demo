@@ -1,0 +1,32 @@
+.orders-panel {
+  color: #b6d2e0;
+  font: 500 12px/1.45 'Inter', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.orders-panel summary { cursor: pointer; color: #e4f8ff; font-size: 12px; font-weight: 600; }
+.orders-panel [hidden] { display: none !important; }
+.orders-panel fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.orders-panel fieldset:disabled { display: none; }
+.orders-panel form, .orders-panel label, .orders-panel output:not(:empty), .orders-panel #demand-total,
+.orders-panel #demand-replay { display: block; margin-top: 9px; }
+.orders-panel .order-row { display: flex; align-items: center; gap: 7px; margin: 5px 0; }
+.orders-panel .order-row label { margin: 0; flex: 1; min-width: 0; }
+.orders-panel #demand-settings .order-row label:first-child { flex: 1.4; }
+.orders-panel input, .orders-panel select, .orders-panel button {
+  width: 100%; min-width: 0; min-height: 28px; padding: 4px 6px;
+  font: inherit; color: #e4f8ff; background: #102938;
+  border: 1px solid rgba(143, 214, 255, .18); border-radius: 6px;
+}
+.orders-panel button { cursor: pointer; background: #174967; }
+.orders-panel button:hover { background: #236388; }
+.orders-panel button:disabled, .orders-panel input:disabled { opacity: .5; cursor: default; }
+.orders-panel #order-id, .orders-panel #order-entry button { width: auto; max-width: 46%; }
+.orders-panel #order-entry button { flex-shrink: 0; }
+.orders-panel #demand-settings button { margin-top: 5px; }
+.orders-panel small { display: block; font-size: 10px; color: #97b4c6; }
+.orders-panel .order-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; margin: 5px 0 10px; font-size: 10px; }
+.orders-panel .order-grid label { margin-top: 0; }
+.orders-panel #order-times { display: grid; grid-template-columns: 1fr auto; margin: 5px 0 10px; }
+.orders-panel dd { text-align: right; color: #e4f8ff; }
+.orders-panel output, .orders-panel #demand-replay { color: #60defa; }
+.orders-panel .order-error { color: #ffa08e; }

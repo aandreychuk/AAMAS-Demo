@@ -1,0 +1,13 @@
+.DS_Store
+.vscode/
+.idea/
+node_modules/
+__pycache__/
+*.py[cod]
+*.log
+.env
+.env.*
+.venv/
+/app/site/
+/app/controller-light*
+/app/agent13-source/

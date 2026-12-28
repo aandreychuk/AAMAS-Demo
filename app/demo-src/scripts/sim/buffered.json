@@ -1,0 +1,74 @@
+{
+  "robots": 100,
+  "window": {
+    "warmup": 500,
+    "measure": 1000,
+    "deadline": 250
+  },
+  "common": {
+    "productCount": 32,
+    "fillRatio": 0.85,
+    "pickTicks": 5,
+    "maxTripsPerStation": 1,
+    "orderMinLines": 2,
+    "orderMaxLines": 5,
+    "storagePolicy": "nearest",
+    "demandPreset": "overlap-high",
+    "orderStrategy": "fifo",
+    "palletStrategy": "greedy",
+    "dispatchStrategy": "greedy",
+    "tripPolicy": "adaptive",
+    "orderRate": 200,
+    "stageNextPallet": true
+  },
+  "cases": [
+    {
+      "name": "target"
+    },
+    {
+      "name": "compact",
+      "robots": 80,
+      "arms": 28
+    },
+    {
+      "name": "lean",
+      "robots": 70,
+      "arms": 30
+    },
+    {
+      "name": "upper",
+      "orderRate": 225
+    },
+    {
+      "name": "peak",
+      "orderRate": 150,
+      "flow": {
+        "profile": "peak",
+        "start": 650,
+        "duration": 250,
+        "period": 1000,
+        "peakRate": 360,
+        "minLines": 2,
+        "maxLines": 5,
+        "unitsPerLine": 4
+      }
+    },
+    {
+      "name": "forecast",
+      "orderRate": 150,
+      "flow": {
+        "profile": "peak",
+        "start": 650,
+        "duration": 250,
+        "period": 1000,
+        "peakRate": 360,
+        "minLines": 2,
+        "maxLines": 5,
+        "unitsPerLine": 4
+      },
+      "robots": 50,
+      "arms": 23,
+      "automatic": true
+    }
+  ]
+}

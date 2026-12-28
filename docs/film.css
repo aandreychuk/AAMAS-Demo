@@ -1,0 +1,106 @@
+:root {
+  color-scheme: dark;
+  --mint: #65f3d3;
+  --border: #35434b;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  color: #f3f7fa;
+  background: #091015;
+  font: 16px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box }
+body, h1, p { margin: 0 }
+body { display: grid; min-height: 100svh; align-items: center }
+main {
+  width: min(91vw, 1280px, max(820px, calc(177svh - 440px)));
+  padding-block: 28px;
+  margin: auto;
+}
+header, header p, .download { display: flex; align-items: center }
+header { justify-content: space-between; gap: 12px; margin-bottom: 22px }
+header p {
+  color: var(--mint);
+  font: 600 12px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .095em;
+  gap: 12px;
+}
+header p span { padding-left: 12px; color: #a7b9c3; border-left: 1px solid #53656f }
+h1 { margin-top: 9px; font-size: clamp(29px, 3.4vw, 46px); line-height: 1.1; letter-spacing: -.042em; font-weight: 650 }
+a { color: var(--mint) }
+.download {
+  align-self: flex-end;
+  border: 1px solid #4f606a;
+  border-radius: 7px;
+  padding: 11px 16px;
+  font-size: 14px;
+  font-weight: 530;
+  text-decoration: none;
+  color: inherit;
+}
+.download svg { width: 18px; margin-right: 9px }
+.download span { margin-right: .26em }
+.download:hover { color: var(--mint); border-color: var(--mint) }
+button { cursor: pointer; border: 0; background: none; font: inherit; color: inherit; padding: 0 }
+:focus-visible { outline: 3px solid var(--mint); outline-offset: 4px }
+.screen { aspect-ratio: 16/9; position: relative; border-radius: 10px; background: #030609 }
+video, #start { display: block; width: 100%; height: 100%; border-radius: inherit }
+#start {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #0001 68%, #0005);
+}
+#start svg {
+  background: #07151bf2;
+  color: var(--mint);
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  width: clamp(58px, 7vw, 86px);
+  height: auto;
+  padding: clamp(14px, 2vw, 24px);
+  vertical-align: middle;
+}
+#start:hover svg { color: #05131a; background: var(--mint); border-color: var(--mint) }
+#start span {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  background: #04090ce6;
+  padding: 5px 9px;
+  border-radius: 4px;
+  font: 600 14px var(--mono);
+}
+nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 22px }
+nav button {
+  text-align: left;
+  border-top: 2px solid var(--border);
+  padding-block: 13px 6px;
+  font-size: clamp(14px, 1.1vw, 16px);
+  font-weight: 500;
+  color: #c1cdd4;
+}
+time { display: block; margin-bottom: 5px; font: 13px var(--mono); color: #99acb7 }
+nav button:is([aria-current], :hover) { border-color: var(--mint); color: white }
+nav button:is([aria-current], :hover) time { color: var(--mint) }
+#notice { margin-top: 15px }
+[hidden] { display: none !important }
+@media (max-width: 860px) {
+  nav { grid-template-columns: repeat(3, 1fr) }
+}
+@media (max-width: 620px) {
+  body { align-items: start }
+  main { width: 92vw }
+  header { gap: 8px; margin-bottom: 16px }
+  header p { font-size: 10px; gap: 7px; letter-spacing: .05em }
+  header p span { padding-left: 7px }
+  h1 { font-size: 6vw }
+  .download { font-size: 12px; padding: 8px 9px }
+  .download span { display: none }
+  .download svg { width: 15px; margin-right: 5px }
+  nav { gap: 14px 8px }
+  nav button { font-size: 13px; padding-top: 9px }
+  time { font-size: 12px }
+  #start span { font-size: 12px; right: 8px; bottom: 8px }
+}
+@media (max-width: 410px) {
+  nav { grid-template-columns: repeat(2, 1fr) }
+}

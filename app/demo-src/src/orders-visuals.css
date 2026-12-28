@@ -1,0 +1,17 @@
+.order-station-callout {
+  position: fixed;
+  z-index: 4;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  border: 1px solid #496572;
+  border-radius: 6px;
+  padding: 5px 8px;
+  color: #eef9ff;
+  background: #101f2ef2;
+  box-shadow: 0 2px 10px #0006;
+  font: 600 12px/1.2 system-ui, sans-serif;
+  white-space: nowrap;
+}
+.order-station-callout[data-status="packing"] { border-color: #e7ae65; }
+.order-station-callout[data-status="outbound"] { border-color: #8bd1a4; }
+.order-station-callout[data-status="loading"] { border-color: #5daaca; }

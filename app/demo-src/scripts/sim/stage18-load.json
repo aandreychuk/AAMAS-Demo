@@ -1,0 +1,21 @@
+{
+  "robots": 100,
+  "common": {
+    "fillRatio": 0.85, "maxTripsPerStation": 1, "pickTicks": 5,
+    "orderMinLines": 2, "orderMaxLines": 5, "storagePolicy": "nearest",
+    "orderStrategy": "fifo", "palletStrategy": "greedy", "dispatchStrategy": "greedy"
+  },
+  "cases": [
+    { "productCount": 32, "demandPreset": "overlap-high", "orderRate": 150, "tripPolicy": "adaptive" },
+    { "productCount": 32, "demandPreset": "overlap-high", "orderRate": 200, "tripPolicy": "adaptive" },
+    { "productCount": 32, "demandPreset": "overlap-high", "orderRate": 320, "tripPolicy": "adaptive" },
+    { "productCount": 32, "demandPreset": "overlap-high", "orderRate": 250, "tripPolicy": "adaptive" },
+    { "productCount": 32, "demandPreset": "overlap-high", "orderRate": 150, "tripPolicy": "planned" },
+    { "productCount": 32, "demandPreset": "overlap-high", "orderRate": 200, "tripPolicy": "planned" },
+    { "productCount": 32, "demandPreset": "overlap-high", "orderRate": 320, "tripPolicy": "planned" },
+    { "productCount": 16, "demandPreset": "overlap-high", "orderRate": 200, "tripPolicy": "adaptive" },
+    { "productCount": 16, "demandPreset": "uniform", "orderRate": 200, "tripPolicy": "adaptive" },
+    { "productCount": 32, "demandPreset": "uniform", "orderRate": 200, "tripPolicy": "adaptive" },
+    { "productCount": 16, "demandPreset": "overlap-high", "orderRate": 320, "tripPolicy": "adaptive" }
+  ]
+}

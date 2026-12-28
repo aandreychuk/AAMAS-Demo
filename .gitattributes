@@ -1,0 +1,8 @@
+* text=auto
+*.sh text eol=lf
+*.command text eol=lf
+*.npz binary
+*.mov binary
+*.mp4 binary
+*.jpg binary
+*.vtt text eol=lf

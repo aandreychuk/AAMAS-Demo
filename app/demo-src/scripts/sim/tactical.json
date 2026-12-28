@@ -1,0 +1,22 @@
+{
+  "robots": 100,
+  "window": { "warmup": 500, "measure": 1000, "deadline": 250 },
+  "common": {
+    "productCount": 32, "fillRatio": 0.85, "pickTicks": 5, "maxTripsPerStation": 1,
+    "orderMinLines": 2, "orderMaxLines": 5, "storagePolicy": "nearest", "demandPreset": "overlap-high",
+    "orderStrategy": "fifo", "palletStrategy": "greedy", "dispatchStrategy": "greedy",
+    "tripPolicy": "adaptive", "orderRate": 250
+  },
+  "cases": [
+    { "name": "prior", "standby": false },
+    { "name": "one" },
+    { "name": "two", "maxTripsPerStation": 2 },
+    { "name": "buffer", "stageNextPallet": true },
+    { "name": "reduced", "orderRate": 200, "robots": 56, "arms": 26, "maxTripsPerStation": 2 },
+    { "name": "full", "orderRate": 200, "maxTripsPerStation": 2 },
+    { "name": "surge", "orderRate": 150, "maxTripsPerStation": 2,
+      "flow": { "profile": "peak", "start": 650, "duration": 250, "period": 1000, "peakRate": 360, "minLines": 2, "maxLines": 5, "unitsPerLine": 4 } },
+    { "name": "adaptive", "orderRate": 150, "robots": 50, "arms": 23, "automatic": true, "maxTripsPerStation": 2,
+      "flow": { "profile": "peak", "start": 650, "duration": 250, "period": 1000, "peakRate": 360, "minLines": 2, "maxLines": 5, "unitsPerLine": 4 } }
+  ]
+}

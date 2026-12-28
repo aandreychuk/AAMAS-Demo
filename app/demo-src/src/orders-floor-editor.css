@@ -1,0 +1,80 @@
+#editor-floor, #floor-editor button, #floor-editor select, #floor-editor input[type=number] {
+  font: 600 12px Inter, system-ui, sans-serif;
+  border: 1px solid #33596d;
+  background: #122e3e;
+  color: #e2f5ff;
+  border-radius: 7px;
+  padding: 9px 12px;
+  min-width: 0;
+}
+#editor-floor { margin-top: 10px; width: 100%; color: #70ddf4; white-space: pre; }
+#editor-floor:hover, #floor-editor button:hover { border-color: #5ad8ff; cursor: pointer; }
+#floor-editor {
+  width: min(1580px, 96vw); height: min(1080px, 95dvh); padding: 0;
+  border: 1px solid #305568; border-radius: 15px; background: #0d2130; color: #e0f3fa;
+  box-shadow: 0 24px 90px #0008; font: 13px/1.5 Inter, system-ui, sans-serif;
+}
+#floor-editor[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+#floor-editor::backdrop { background: #020810ce; }
+#floor-editor header, #floor-editor footer {
+  display: flex; align-items: center; gap: 12px; padding: 15px 22px; flex-wrap: wrap;
+}
+#floor-editor h2 { margin: 0 auto 0 0; font-size: 20px; }
+#floor-counts { color: #85d9eb; white-space: pre; font-variant-numeric: tabular-nums; }
+#floor-editor section { display: grid; grid-template-columns: 277px 1fr; min-height: 0; border-block: 1px solid #294051; }
+#floor-editor aside { overflow: auto; padding: 14px 18px; }
+#floor-editor label { display: grid; min-width: 0; gap: 5px; font-weight: 600; }
+#floor-editor input { accent-color: #53d9f5; }
+#floor-editor small, #floor-editor p { color: #9dbbca; }
+#floor-editor small { display: block; margin: 5px 0 13px; }
+#floor-editor hr { border: none; border-top: 1px solid #274353; margin: 15px 0; }
+.fp-size { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 6px; }
+.fp-board { display: grid; place-items: center; container-type: size; background: #071621; padding: 16px; overflow: hidden; }
+#floor-canvas { max-width: 100cqw; max-height: 100cqh; touch-action: none; cursor: crosshair; }
+#floor-editor output { flex: 1; color: #b0d2df; font-size: 12px; }
+#floor-editor .fp-warning { color: #ffbe82; }
+#floor-editor #floor-confirm { background: #5bd7f6; color: #092331; }
+#floor-editor button:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 700px) {
+  #floor-editor section { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+  .fp-board { grid-row: 1; padding: 5px; }
+  #floor-editor footer, #floor-editor header { padding: 10px; gap: 6px; }
+}
+
+#app[data-orders-mode] .layout-editor .editor-actions {
+  position: sticky; bottom: -22px; padding: 10px 0 14px; z-index: 1;
+  background: #091a26; box-shadow: 0 -6px 12px #091a26;
+}
+#app[data-orders-mode] .layout-editor { scroll-padding-bottom: 70px; }
+@media (min-width: 781px) {
+  #app[data-orders-mode].editor-mode #scene {
+    position: absolute; top: var(--warehouse-settings-bottom); left: 8px;
+    width: calc(100% - 340px); height: calc(100% - var(--warehouse-settings-bottom) - 20px);
+    border-radius: 12px;
+  }
+}
+@media (max-width: 780px) {
+  #app[data-orders-mode].editor-mode #scene { height: 47dvh; top: 66px; position: absolute; }
+  #app[data-orders-mode].editor-mode .layout-editor {
+    inset: calc(47dvh + 68px) 8px 8px; width: auto;
+  }
+}
+
+
+#floor-editor .fp-tools, #floor-editor .fp-direction {
+  display: grid; gap: 6px; grid-template-columns: 1fr 1fr; margin: 8px 0 16px;
+}
+#floor-editor .fp-tools button { text-align: left; padding: 10px 7px; }
+#floor-editor .fp-tools i {
+  display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px;
+}
+#floor-editor .fp-rotate { display: flex; align-items: center; justify-content: space-between; }
+#floor-editor .fp-rotate button { color: #85d9eb; padding: 6px 10px; }
+#floor-editor .fp-direction { grid-template-columns: repeat(4,1fr); }
+#floor-editor .fp-direction button { padding: 5px; font-size: 18px; }
+#floor-editor button[aria-pressed=true] { border-color: #54dafa; background: #17455b; color: white; }
+#floor-hint { min-height: 4.5em; margin: 10px 0; }
+#floor-editor #floor-connect { width: 100%; color: #8fe9ff; margin: 4px 0; }
+#floor-editor #floor-blank { color: #ffd49c; }
+#floor-editor #floor-counts { white-space: pre-wrap; }
+#floor-editor header { position: static; }

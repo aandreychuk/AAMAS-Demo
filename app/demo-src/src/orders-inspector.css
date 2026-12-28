@@ -1,0 +1,84 @@
+.orders-inspector {
+  min-width: 0;
+  color: #e4f6fd;
+  font: 500 11px/1.45 Inter, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.orders-inspector h3, .orders-inspector h4 { margin: 0; color: #effbff; font-size: 13px; }
+.orders-inspector .oi-lookup, .orders-inspector .oi-toolbar { margin-top: 7px; }
+.orders-inspector .oi-lookup-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .74fr) auto; gap: 4px; margin-top: 4px; }
+.orders-inspector .oi-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
+.orders-inspector .oi-toolbar select:first-child { width: 100%; }
+.orders-inspector .oi-toolbar select:not([hidden]):last-child { max-width: 110px; }
+.orders-inspector .oi-toolbar select:only-of-type { grid-column: 1 / -1; }
+.orders-inspector .oi-recent, .orders-inspector .oi-trip { display: block; width: 100%; }
+.orders-inspector input, .orders-inspector select,
+#app .orders-inspector button:not(.control-agent-button) {
+  min-width: 0;
+  min-height: 28px;
+  padding: 3px 6px;
+  color: #e4f6fd;
+  background: #102a3a;
+  border: 1px solid #33586a;
+  border-radius: 5px;
+  font: inherit;
+}
+.orders-inspector select:disabled { opacity: .58; }
+.orders-inspector :focus-visible { outline: 2px solid #78e2fa; outline-offset: 1px; }
+.orders-inspector button:hover { filter: brightness(1.24); }
+.orders-inspector .oi-card-heading { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.orders-inspector .oi-content { border-top: 1px solid #325364; margin: 8px 0 0; padding-top: 9px; }
+.orders-inspector .oi-muted, .orders-inspector .oi-subtle { color: #a9c5d3; }
+.orders-inspector .oi-muted { margin: 5px 0; }
+.orders-inspector .oi-muted:empty { display: none; }
+.orders-inspector .oi-subtle { font-size: 10px; margin: 4px 0; }
+.orders-inspector .oi-map-legend { padding: 6px 0 0; }
+.orders-inspector .oi-fields { margin: 8px 0; }
+.orders-inspector .oi-fields > div {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 5px;
+  padding: 3px 0;
+  border-bottom: 1px solid #1f3a49;
+}
+.orders-inspector .oi-fields dt { color: #acc9d7; }
+.orders-inspector .oi-fields dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.orders-inspector .oi-table { table-layout: auto; width: 100%; border-collapse: collapse; font-size: 10px; }
+.orders-inspector .oi-table :is(th, td) { padding: 3px 2px; text-align: left; border-bottom: 1px solid #244554; }
+.orders-inspector .oi-table th { font-weight: 600; color: #adcedd; }
+.orders-inspector .oi-table .oi-chosen { background: #184858; color: #f0fbff; }
+.orders-inspector .oi-links, .orders-inspector .oi-products { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.orders-inspector dd .oi-products { justify-content: flex-end; }
+.orders-inspector .oi-links { margin-top: 7px; }
+#app .orders-inspector button.oi-link { min-height: 23px; padding: 1px 3px; text-align: left; color: #a5eaff; }
+.orders-inspector .oi-decision { border-top: 1px solid #325364; padding-top: 8px; margin: 10px 0 0; }
+.orders-inspector .oi-trip { margin-top: 5px; }
+.orders-inspector .oi-decision-label { margin: 8px 0 4px; color: #d3ecf7; }
+.orders-inspector .oi-product, .orders-inspector .oi-product-key, .orders-inspector .oi-key {
+  display: inline-flex; align-items: center; justify-content: flex-start; gap: 3px; white-space: nowrap;
+}
+.orders-inspector .oi-product { font-weight: 650; }
+.orders-inspector .oi-key { font-size: 10px; }
+.orders-inspector .oi-key::before, .orders-inspector .oi-product::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex: none;
+  background: var(--oi-swatch);
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.32);
+}
+
+.orders-workspace .tow-status { margin: 6px 10px; background: #173039; }
+.orders-inspector .fleet-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 10px 0; }
+#app .orders-inspector .fleet-controls button {
+  justify-content: center; width: 100%; margin: 0; font: 600 12px 'Inter', system-ui, sans-serif;
+  min-height: 34px; padding: 5px; cursor: pointer;
+}
+#app .orders-inspector .fleet-controls .fail-agent-button {
+  background: #38232a; color: #ffb19e; border-color: #88453f;
+}
+#app .orders-inspector .fleet-controls .fail-agent-button:hover:enabled { background: #582f31; }
+#app .orders-inspector .fleet-controls button:disabled { opacity: .55; cursor: default; }
+.orders-inspector .agent-control-hint { grid-column: 1 / -1; margin: 0; font-size: 12px; color: #91dcea; }

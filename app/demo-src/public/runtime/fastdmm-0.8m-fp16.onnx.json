@@ -1,0 +1,60 @@
+{
+  "schema": "fastdmm-browser-policy/v2",
+  "architecture": "FastDMM-0.8M",
+  "checkpoint": "fastdmm_grpo_stage2_step12800.pt",
+  "checkpoint_sha256": "c737bd43d12c7847582e433b1495cb7392d38491d36ac45b1dcf958a32c6f6d5",
+  "checkpoint_step": 12800,
+  "agent_slots": 100,
+  "inputs": [
+    {
+      "name": "observations",
+      "dtype": "int64",
+      "shape": [
+        1,
+        100,
+        256
+      ]
+    },
+    {
+      "name": "chat",
+      "dtype": "int64",
+      "shape": [
+        1,
+        100,
+        13
+      ]
+    },
+    {
+      "name": "neighbor_padding",
+      "dtype": "bool",
+      "shape": [
+        1,
+        100,
+        13
+      ]
+    }
+  ],
+  "output": {
+    "name": "action_probabilities",
+    "dtype": "float32",
+    "shape": [
+      100,
+      5
+    ]
+  },
+  "opset": 20,
+  "parameter_count": 763296,
+  "onnx_size_bytes": 2264452,
+  "onnx_sha256": "6eb9917892666197de7d1d680bb9c85452a1fa76705b52eece43581dcdfe8656",
+  "validation": {
+    "provider": "CPUExecutionProvider",
+    "samples": 9,
+    "max_abs_error_vs_fp32": 0.9699584245681763,
+    "mean_abs_error_vs_fp32": 0.0008763095222497618,
+    "action_agreement_vs_fp32": 0.9977777777777778,
+    "max_probability_sum_error": 2.384185791015625e-07
+  },
+  "precision": "float16",
+  "source_onnx": "fastdmm-0.8m.onnx",
+  "source_onnx_sha256": "ed7d7e4856e6d4adee5bd32ba6cc8a36207a3f6f14abc0f74a6b08a6d6e816b5"
+}
