@@ -39,6 +39,14 @@ jobs:
           VITE_STATIC_RUNTIME: '1'
           VITE_BASE_PATH: /AAMAS-Demo/demo/
         run: bash app/build.sh
+      - name: Verify browser entry point
+        shell: bash
+        run: |
+          if [ ! -f app/site/index.html ] && [ -f app/site/warehouse.html ]; then
+            cp app/site/warehouse.html app/site/index.html
+          fi
+          test -f app/site/index.html
+          find app/site -maxdepth 2 -type f | sort | sed -n '1,40p'
       - name: Assemble Pages artifact
         shell: bash
         run: |
