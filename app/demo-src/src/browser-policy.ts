@@ -10,7 +10,7 @@ const ACTIONS = 5;
 type BrowserProvider = 'webgpu' | 'wasm';
 type BrowserPolicySpec = {
   file: (slots: number) => string;
-  webgpuFile?: (slots: number) => string | null;
+  webgpuFiles?: (slots: number) => readonly string[];
   batched: boolean;
 };
 type BrowserSession = { session: ort.InferenceSession; provider: BrowserProvider };
@@ -22,7 +22,9 @@ const browserPolicies: Record<PolicyModel, BrowserPolicySpec> = {
     file: slots => slots === 100 ? 'fastdmm-0.8m.onnx' : `fastdmm-0.8m-${slots}.onnx`,
     // This graph fuses the attention and normalization blocks used by the
     // WebGPU provider. The 1,000-slot graph falls back to the regular export.
-    webgpuFile: slots => slots === 100 ? 'fastdmm-0.8m-webgpu-fp16.onnx' : null,
+    webgpuFiles: slots => slots === 100
+      ? ['fastdmm-0.8m-webgpu-fp16.onnx', 'fastdmm-0.8m-webgpu.onnx']
+      : [],
     batched: true,
   },
   tmm: { file: slots => `agent13-tmm-${slots}.onnx`, batched: false },
@@ -97,10 +99,10 @@ async function sessionFor(slots: number, model: PolicyModel): Promise<BrowserSes
       const spec = browserPolicies[model];
       const candidates: Array<{ provider: BrowserProvider; name: string }> = [];
       if (await hasWebGpu()) {
-        const optimized = spec.webgpuFile?.(slots);
-        if (optimized) candidates.push({ provider: 'webgpu', name: optimized });
+        const optimized = spec.webgpuFiles?.(slots) ?? [];
+        for (const name of optimized) candidates.push({ provider: 'webgpu', name });
         const regular = spec.file(slots);
-        if (!optimized || regular !== optimized) candidates.push({ provider: 'webgpu', name: regular });
+        if (!optimized.includes(regular)) candidates.push({ provider: 'webgpu', name: regular });
       }
       candidates.push({ provider: 'wasm', name: spec.file(slots) });
 
