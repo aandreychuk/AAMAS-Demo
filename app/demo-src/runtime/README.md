@@ -9,9 +9,11 @@ The active Fulfillment Flow build keeps all browser policy assets in
 | TMM | `agent13-tmm-100.onnx`, `agent13-tmm-1000.onnx` | `int64[N,256]`, `int64[N,13]` | `float32[N,5]` |
 
 `N` is 100 for a fleet of up to 100 robots and 1,000 for larger fleets. The
-browser adapter selects the graph, runs it with ONNX Runtime Web and passes the
-probabilities to the WebAssembly movement core. `mapf-core.wasm` contains the
-observation builder, distance calculations and PIBT shielding.
+browser adapter tries ONNX Runtime Web's WebGPU provider first, then falls back
+to WASM. It passes the probabilities to the WebAssembly movement core.
+`mapf-core.wasm` contains the observation builder, distance calculations and
+PIBT shielding. The 100-slot DMM WebGPU path uses the fused FP16 graph
+`fastdmm-0.8m-webgpu-fp16.onnx`.
 
 ## Browser build
 
@@ -44,8 +46,8 @@ python3 runtime/resize_fastdmm_onnx.py --agents 1000
 
 The exporter writes a JSON sidecar with the graph contract and validation
 metadata. The FP16 and WebGPU optimization scripts are available for local
-experiments, but the public Pages build uses the FP32 graphs with the WASM
-provider for compatibility.
+experiments. The public build keeps the regular FP32 graphs for the fallback
+path and the checked-in fused FP16 graph for WebGPU.
 
 TMM graphs are regenerated from the checked-in Agent13DMM arrays.
 

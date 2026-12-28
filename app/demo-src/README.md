@@ -5,9 +5,10 @@ Orders worker advances customer orders, inventory, packing stations, conveyors,
 robots and recovery. A WebAssembly core builds local observations and applies
 PIBT conflict shielding. Babylon.js renders the warehouse and its dashboard.
 
-The Pages build runs DMM or TMM entirely in the browser with ONNX Runtime Web
-and WebAssembly. Local development can use the same worker with the MLX service
-or the CPU test service.
+The Pages build runs DMM or TMM entirely in the browser with ONNX Runtime Web.
+It tries WebGPU first and falls back to WebAssembly when WebGPU is unavailable
+or cannot load the selected graph. Local development can use the same worker
+with the MLX service or the CPU test service.
 
 ## Build and launch
 

@@ -59,7 +59,7 @@
       <div class="readme-content">
 <h1>Fulfillment Flow</h1>
 <p><strong>An Interactive Testbed for Adaptive Multi-Agent Warehouse Operations.</strong></p>
-<p><a href="https://aandreychuk.github.io/AAMAS-Demo/demo/">Open the interactive browser demo</a> · <a href="https://aandreychuk.github.io/AAMAS-Demo/">Watch the 4:56 demonstration</a> · <a href="https://raw.githubusercontent.com/aandreychuk/AAMAS-Demo/main/docs/demo.mov">Download MOV</a> · <a href="docs/demo.en.vtt?v=7">English captions</a> · <a href="#run-locally">Run locally</a></p>
+<p><a href="https://aandreychuk.github.io/AAMAS-Demo/demo/">Open the interactive browser demo</a> · <a href="https://aandreychuk.github.io/AAMAS-Demo/">Watch the 4:56 demonstration</a> · <a href="https://raw.githubusercontent.com/aandreychuk/AAMAS-Demo/main/docs/demo.mov">Download MOV</a> · <a href="docs/demo.en.vtt">English captions</a> · <a href="#run-locally">Run locally</a></p>
 <p><a href="https://aandreychuk.github.io/AAMAS-Demo/"><img alt="Warehouse with mobile robots, storage racks and packing arms along a central conveyor" src="docs/warehouse.jpg" /></a></p>
 <p>What happens to an order when a robot carrying one of its pallets breaks down?
 Follow the tow vehicle, find out which robot takes over, and track the order
@@ -84,14 +84,15 @@ require several robots, pallets and trips.</p>
 </ol>
 <p>GitHub Pages hosts the video and a browser build of the interactive simulator.
 The Pages build runs DMM and TMM inference locally in the browser with ONNX
-Runtime Web and WebAssembly. The local setup additionally provides the MLX
-backends.</p>
+Runtime Web. It tries WebGPU first and falls back to WebAssembly when the
+browser does not expose a compatible GPU provider. The local setup additionally
+provides the MLX backends.</p>
 <p>The browser build is published by the <code>Deploy demo to GitHub Pages</code> workflow.
 It does not send observations to a hosted inference service. The page downloads
 the WebAssembly movement core and the checked-in policy graphs, then runs both
 simulation and inference on the visitor's device. A new browser policy can be
 added by registering its ONNX graph and adapter in the browser policy module.</p>
-<h2 id="run-locally">Run locally</h2>
+<h2>Run locally</h2>
 <p>Use a recent desktop browser with WebGL, Node.js 24 or newer, pnpm 11.25.0
 and <a href="https://docs.astral.sh/uv/">uv</a> for the Python dependencies. The first
 setup downloads packages. Clone the repository and build the frontend in Bash.
@@ -119,7 +120,7 @@ This backend supports up to 100 robots. DMM uses ONNX Runtime Web with
 WebAssembly and TMM uses NumPy. Both evaluate the policies in FP32.
 See <a href="https://github.com/aandreychuk/AAMAS-Demo/blob/main/app/demo-src/scripts/sim/CPU_POLICY.md">CPU setup and validation</a>
 for instructions with an existing Python installation.</p>
-<h3 id="nvidia-gpu-on-windows-or-linux">NVIDIA GPU on Windows or Linux</h3>
+<h3>NVIDIA GPU on Windows or Linux</h3>
 <p>Use Python with NumPy and a CUDA-enabled build of PyTorch. From the repository
 root, the following commands also work in PowerShell without Bash. They use
 the included WebAssembly core.</p>

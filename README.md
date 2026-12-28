@@ -32,8 +32,9 @@ require several robots, pallets and trips.
 
 GitHub Pages hosts the video and a browser build of the interactive simulator.
 The Pages build runs DMM and TMM inference locally in the browser with ONNX
-Runtime Web and WebAssembly. The local setup additionally provides the MLX
-backends.
+Runtime Web. It tries WebGPU first and falls back to WebAssembly when the
+browser does not expose a compatible GPU provider. The local setup additionally
+provides the MLX backends.
 
 The browser build is published by the `Deploy demo to GitHub Pages` workflow.
 It does not send observations to a hosted inference service. The page downloads

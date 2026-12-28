@@ -1,4 +1,4 @@
-import * as ort from 'onnxruntime-web';
+import * as ort from 'onnxruntime-web/wasm';
 
 import type { PolicyModel } from './local-mlx';
 
@@ -7,14 +7,29 @@ type BrowserPolicyRuntime = { backend: string; device: string };
 const OBS_TOKENS = 256;
 const CHAT_SLOTS = 13;
 const ACTIONS = 5;
-const sessions = new Map<string, Promise<ort.InferenceSession>>();
-type BrowserPolicySpec = { file: (slots: number) => string; batched: boolean };
+type BrowserProvider = 'webgpu' | 'wasm';
+type BrowserPolicySpec = {
+  file: (slots: number) => string;
+  webgpuFile?: (slots: number) => string | null;
+  batched: boolean;
+};
+type BrowserSession = { session: ort.InferenceSession; provider: BrowserProvider };
+const sessions = new Map<string, Promise<BrowserSession>>();
+let webgpuOrt: typeof ort | null = null;
 // Adding another browser policy only requires an asset and one entry here.
 const browserPolicies: Record<PolicyModel, BrowserPolicySpec> = {
-  dmm: { file: slots => slots === 100 ? 'fastdmm-0.8m.onnx' : `fastdmm-0.8m-${slots}.onnx`, batched: true },
+  dmm: {
+    file: slots => slots === 100 ? 'fastdmm-0.8m.onnx' : `fastdmm-0.8m-${slots}.onnx`,
+    // This graph fuses the attention and normalization blocks used by the
+    // WebGPU provider. The 1,000-slot graph falls back to the regular export.
+    webgpuFile: slots => slots === 100 ? 'fastdmm-0.8m-webgpu-fp16.onnx' : null,
+    batched: true,
+  },
   tmm: { file: slots => `agent13-tmm-${slots}.onnx`, batched: false },
 };
 let configured = false;
+let webGpuAvailable: Promise<boolean> | null = null;
+let selectedProvider: BrowserProvider = 'wasm';
 
 function staticBase(): string {
   return import.meta.env.BASE_URL || '/';
@@ -27,24 +42,82 @@ function configureOrt(): void {
   // path. Keeping the WASM binaries in a public directory avoids a CDN or a
   // local server requirement and also works from a sub-path during development.
   ort.env.wasm.wasmPaths = new URL(`${staticBase()}ort/`, self.location.origin).toString();
-  ort.env.wasm.numThreads = 1;
+  // SharedArrayBuffer is unavailable on ordinary GitHub Pages, so threaded
+  // WASM would fall back or fail there. Use a few workers when a host supplies
+  // the required cross-origin isolation headers.
+  const isolated = Boolean((globalThis as typeof globalThis & { crossOriginIsolated?: boolean }).crossOriginIsolated);
+  ort.env.wasm.numThreads = isolated ? Math.max(1, Math.min(4, self.navigator.hardwareConcurrency || 1)) : 1;
   ort.env.wasm.proxy = false;
 }
 
-function modelUrl(slots: number, model: PolicyModel): URL {
-  const name = browserPolicies[model].file(slots);
+function modelUrl(slots: number, model: PolicyModel, name = browserPolicies[model].file(slots)): URL {
   return new URL(`${staticBase()}runtime/${name}`, self.location.origin);
 }
 
-async function sessionFor(slots: number, model: PolicyModel): Promise<ort.InferenceSession> {
+function hasWebGpu(): Promise<boolean> {
+  if (webGpuAvailable) return webGpuAvailable;
+  webGpuAvailable = (async () => {
+    const gpu = (self.navigator as Navigator & {
+      gpu?: { requestAdapter: () => Promise<unknown> };
+    }).gpu;
+    if (!gpu || typeof gpu.requestAdapter !== 'function') return false;
+    try {
+      return Boolean(await gpu.requestAdapter());
+    } catch {
+      return false;
+    }
+  })();
+  return webGpuAvailable;
+}
+
+async function createSession(
+  slots: number,
+  model: PolicyModel,
+  provider: BrowserProvider,
+  name: string,
+): Promise<BrowserSession> {
+  const runtime = provider === 'webgpu'
+    ? (webgpuOrt ??= await import('onnxruntime-web/webgpu'))
+    : ort;
+  const url = modelUrl(slots, model, name);
+  if (provider === 'webgpu') runtime.env.webgpu.powerPreference = 'high-performance';
+  const session = await runtime.InferenceSession.create(url.toString(), {
+    executionProviders: provider === 'webgpu' ? ['webgpu'] : ['wasm'],
+    graphOptimizationLevel: 'all',
+  });
+  return { session, provider };
+}
+
+async function sessionFor(slots: number, model: PolicyModel): Promise<BrowserSession> {
   configureOrt();
   const key = `${model}:${slots}`;
   let session = sessions.get(key);
   if (!session) {
-    const url = modelUrl(slots, model);
-    session = ort.InferenceSession.create(url.toString(), {
-      executionProviders: ['wasm'],
-      graphOptimizationLevel: 'all',
+    session = (async () => {
+      const spec = browserPolicies[model];
+      const candidates: Array<{ provider: BrowserProvider; name: string }> = [];
+      if (await hasWebGpu()) {
+        const optimized = spec.webgpuFile?.(slots);
+        if (optimized) candidates.push({ provider: 'webgpu', name: optimized });
+        const regular = spec.file(slots);
+        if (!optimized || regular !== optimized) candidates.push({ provider: 'webgpu', name: regular });
+      }
+      candidates.push({ provider: 'wasm', name: spec.file(slots) });
+
+      let lastError: unknown;
+      for (const candidate of candidates) {
+        try {
+          const result = await createSession(slots, model, candidate.provider, candidate.name);
+          selectedProvider = result.provider;
+          return result;
+        } catch (error) {
+          lastError = error;
+        }
+      }
+      throw lastError instanceof Error ? lastError : new Error('No browser inference backend is available.');
+    })().catch(error => {
+      sessions.delete(key);
+      throw error;
     });
     sessions.set(key, session);
   }
@@ -57,14 +130,14 @@ export function browserPolicySlots(count: number): number {
 
 export async function prepareBrowserPolicy(slots: number, model: PolicyModel): Promise<BrowserPolicyRuntime> {
   await sessionFor(slots, model);
-  return { backend: 'ONNX Runtime Web', device: 'WebAssembly' };
+  return { backend: 'ONNX Runtime Web', device: selectedProvider === 'webgpu' ? 'WebGPU' : 'WebAssembly' };
 }
 
 export async function runBrowserPolicy(
   slots: number, model: PolicyModel, observations: Int32Array, chat: Int32Array,
 ): Promise<{ values: Float32Array; nativeMs: number }> {
   const started = performance.now();
-  const session = await sessionFor(slots, model);
+  const { session } = await sessionFor(slots, model);
   const obs = new BigInt64Array(observations.length);
   const neighborIds = new BigInt64Array(chat.length);
   const padding = new Uint8Array(chat.length);
