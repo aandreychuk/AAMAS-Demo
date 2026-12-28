@@ -3,7 +3,7 @@
 ## Movement policies
 
 The simulator includes two inference policies from MAPF Operations Deck.
-The DMM option uses FastDMM-0.8M. The TMM option uses the Agent13DMM
+The DMM option uses the DMM-0.8M model. The TMM option uses the Agent13DMM
 implementation. The configurations and weights are paired as follows.
 
 | Policy | Model definition | Configuration | Weight file |
@@ -17,16 +17,12 @@ The demo supplies its own inference exports. The [ONNX metadata](app/demo-src/pu
 records the source checkpoint, model shape and validation details.
 Local build traces were removed from the ONNX metadata for distribution.
 
-## Included components
+## Licensing
 
-The following notices cover their respective components.
-
-- [FastDMM](app/demo-src/runtime/vendor/fastdmm/LICENSE) — MIT, Alexey Skrynnik.
-- [LaGAT](app/demo-src/runtime/native-runner/licenses/LICENSE-LAGAT) — MIT, Prorok Lab. See the [native source map](app/demo-src/runtime/native-runner/SOURCE_MAP.md).
-- [EPIBT](app/demo-src/runtime/epibt/vendor/LICENSE) — MIT, straple. See the [adapter notes](app/demo-src/runtime/epibt/README.md).
-
-The release preserves these component licenses. It does not declare a
-project-wide license or a separate license for the bundled model weights.
+The active demo uses the DMM and TMM inference policies described above.
+The DMM reference and implementation links are provided in the movement-policy
+section. This release does not declare a project-wide license or a separate
+license for the bundled model weights.
 
 ## Film
 
