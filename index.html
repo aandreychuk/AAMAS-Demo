@@ -91,7 +91,7 @@ It does not send observations to a hosted inference service. The page downloads
 the WebAssembly movement core and the checked-in policy graphs, then runs both
 simulation and inference on the visitor's device. A new browser policy can be
 added by registering its ONNX graph and adapter in the browser policy module.</p>
-<h2>Run locally</h2>
+<h2 id="run-locally">Run locally</h2>
 <p>Use a recent desktop browser with WebGL, Node.js 24 or newer, pnpm 11.25.0
 and <a href="https://docs.astral.sh/uv/">uv</a> for the Python dependencies. The first
 setup downloads packages. Clone the repository and build the frontend in Bash.
@@ -119,7 +119,7 @@ This backend supports up to 100 robots. DMM uses ONNX Runtime Web with
 WebAssembly and TMM uses NumPy. Both evaluate the policies in FP32.
 See <a href="https://github.com/aandreychuk/AAMAS-Demo/blob/main/app/demo-src/scripts/sim/CPU_POLICY.md">CPU setup and validation</a>
 for instructions with an existing Python installation.</p>
-<h3>NVIDIA GPU on Windows or Linux</h3>
+<h3 id="nvidia-gpu-on-windows-or-linux">NVIDIA GPU on Windows or Linux</h3>
 <p>Use Python with NumPy and a CUDA-enabled build of PyTorch. From the repository
 root, the following commands also work in PowerShell without Bash. They use
 the included WebAssembly core.</p>
