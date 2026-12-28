@@ -29,10 +29,7 @@ const browserPolicies: Record<PolicyModel, BrowserPolicySpec> = {
       : [],
     batched: true,
   },
-  // The Agent13 export contains integer/control-flow operators that are not
-  // reliably executable by ONNX Runtime Web's WebGPU provider. Keep TMM on
-  // WASM so changing models never stalls on a provider compilation attempt.
-  tmm: { file: slots => `agent13-tmm-${slots}.onnx`, webgpu: false, batched: false },
+  tmm: { file: slots => `agent13-tmm-${slots}.onnx`, batched: false },
 };
 let configured = false;
 let webGpuAvailable: Promise<boolean> | null = null;
