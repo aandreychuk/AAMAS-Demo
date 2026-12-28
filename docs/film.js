@@ -46,9 +46,9 @@ film.addEventListener('playing', () => { notice.hidden = true; });
 film.addEventListener('error', showError);
 if (film.error) showError();
 else {
-  film.controls = false;
-  film.tabIndex = -1;
-  start.hidden = false;
+  film.controls = true;
+  film.tabIndex = 0;
+  start.hidden = true;
   chapters.hidden = false;
   highlight();
 }
