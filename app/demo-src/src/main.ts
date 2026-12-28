@@ -3717,6 +3717,13 @@ function handleRuntimeMessage(data: unknown): void {
     runtimeBackend = String(message.backend ?? (message.browserRuntime ? 'WASM' : 'SIMULATOR'));
     runtimeAdapter = String(message.backendAdapter ?? '');
     if (isPolicyModel(message.model)) runtimeModel = message.model;
+    // A worker can boot after the last model-change event. Reconcile its
+    // effective model with the persisted UI choice as soon as it announces
+    // itself instead of waiting for another manual selection.
+    if (browserWorker && runtimeModel !== selectedModel()) {
+      sendControl('model', { model: selectedModel() });
+      setRuntimeConnection();
+    }
     if (!ORDERS_MODE && Array.isArray(message.layout?.pallets)) {
       replacePalletCells(message.layout.pallets.map((pallet: { x: number; y: number; cargoType?: number }) => {
         const cargoType = Number(pallet.cargoType);
