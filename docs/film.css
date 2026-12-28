@@ -15,7 +15,7 @@ main {
   padding-block: 28px;
   margin: auto;
 }
-header, header p, .download { display: flex; align-items: center }
+header, header p { display: flex; align-items: center }
 header { justify-content: space-between; gap: 12px; margin-bottom: 22px }
 header p {
   color: var(--mint);
@@ -27,19 +27,6 @@ header p {
 header p span { padding-left: 12px; color: #a7b9c3; border-left: 1px solid #53656f }
 h1 { margin-top: 9px; font-size: clamp(29px, 3.4vw, 46px); line-height: 1.1; letter-spacing: -.042em; font-weight: 650 }
 a { color: var(--mint) }
-.download {
-  align-self: flex-end;
-  border: 1px solid #4f606a;
-  border-radius: 7px;
-  padding: 11px 16px;
-  font-size: 14px;
-  font-weight: 530;
-  text-decoration: none;
-  color: inherit;
-}
-.download svg { width: 18px; margin-right: 9px }
-.download span { margin-right: .26em }
-.download:hover { color: var(--mint); border-color: var(--mint) }
 button { cursor: pointer; border: 0; background: none; font: inherit; color: inherit; padding: 0 }
 :focus-visible { outline: 3px solid var(--mint); outline-offset: 4px }
 .screen { aspect-ratio: 16/9; position: relative; border-radius: 10px; background: #030609 }
@@ -161,9 +148,6 @@ nav button:is([aria-current], :hover) time { color: var(--mint) }
   header p { font-size: 10px; gap: 7px; letter-spacing: .05em }
   header p span { padding-left: 7px }
   h1 { font-size: 6vw }
-  .download { font-size: 12px; padding: 8px 9px }
-  .download span { display: none }
-  .download svg { width: 15px; margin-right: 5px }
   nav { gap: 14px 8px }
   nav button { font-size: 13px; padding-top: 9px }
   time { font-size: 12px }
