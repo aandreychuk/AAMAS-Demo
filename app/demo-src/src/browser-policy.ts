@@ -7,7 +7,13 @@ type BrowserPolicyRuntime = { backend: string; device: string };
 const OBS_TOKENS = 256;
 const CHAT_SLOTS = 13;
 const ACTIONS = 5;
-const sessions = new Map<number, Promise<ort.InferenceSession>>();
+const sessions = new Map<string, Promise<ort.InferenceSession>>();
+type BrowserPolicySpec = { stem: string; batched: boolean };
+// Adding another browser policy only requires an asset and one entry here.
+const browserPolicies: Record<PolicyModel, BrowserPolicySpec> = {
+  dmm: { stem: 'fastdmm-0.8m', batched: true },
+  tmm: { stem: 'agent13-tmm', batched: false },
+};
 let configured = false;
 
 function staticBase(): string {
@@ -25,21 +31,22 @@ function configureOrt(): void {
   ort.env.wasm.proxy = false;
 }
 
-function modelUrl(slots: number): URL {
-  const name = slots > 100 ? 'fastdmm-0.8m-1000.onnx' : 'fastdmm-0.8m.onnx';
+function modelUrl(slots: number, model: PolicyModel): URL {
+  const name = `${browserPolicies[model].stem}-${slots}.onnx`;
   return new URL(`${staticBase()}runtime/${name}`, self.location.origin);
 }
 
-async function sessionFor(slots: number): Promise<ort.InferenceSession> {
+async function sessionFor(slots: number, model: PolicyModel): Promise<ort.InferenceSession> {
   configureOrt();
-  let session = sessions.get(slots);
+  const key = `${model}:${slots}`;
+  let session = sessions.get(key);
   if (!session) {
-    const url = modelUrl(slots);
+    const url = modelUrl(slots, model);
     session = ort.InferenceSession.create(url.toString(), {
       executionProviders: ['wasm'],
       graphOptimizationLevel: 'all',
     });
-    sessions.set(slots, session);
+    sessions.set(key, session);
   }
   return session;
 }
@@ -49,21 +56,15 @@ export function browserPolicySlots(count: number): number {
 }
 
 export async function prepareBrowserPolicy(slots: number, model: PolicyModel): Promise<BrowserPolicyRuntime> {
-  if (model !== 'dmm') {
-    throw new Error('TMM is available with the local inference service. Select DMM for the browser demo.');
-  }
-  await sessionFor(slots);
+  await sessionFor(slots, model);
   return { backend: 'ONNX Runtime Web', device: 'WebAssembly' };
 }
 
 export async function runBrowserPolicy(
   slots: number, model: PolicyModel, observations: Int32Array, chat: Int32Array,
 ): Promise<{ values: Float32Array; nativeMs: number }> {
-  if (model !== 'dmm') {
-    throw new Error('TMM is available with the local inference service. Select DMM for the browser demo.');
-  }
   const started = performance.now();
-  const session = await sessionFor(slots);
+  const session = await sessionFor(slots, model);
   const obs = new BigInt64Array(observations.length);
   const neighborIds = new BigInt64Array(chat.length);
   const padding = new Uint8Array(chat.length);
@@ -73,11 +74,18 @@ export async function runBrowserPolicy(
     neighborIds[i] = BigInt(id);
     padding[i] = id < 0 ? 1 : 0;
   }
-  const result = await session.run({
-    observations: new ort.Tensor('int64', obs, [1, slots, OBS_TOKENS]),
-    chat: new ort.Tensor('int64', neighborIds, [1, slots, CHAT_SLOTS]),
-    neighbor_padding: new ort.Tensor('bool', padding, [1, slots, CHAT_SLOTS]),
-  });
+  const spec = browserPolicies[model];
+  const feeds: Record<string, ort.Tensor> = spec.batched
+    ? {
+      observations: new ort.Tensor('int64', obs, [slots, OBS_TOKENS]),
+      chat: new ort.Tensor('int64', neighborIds, [slots, CHAT_SLOTS]),
+    }
+    : {
+      observations: new ort.Tensor('int64', obs, [1, slots, OBS_TOKENS]),
+      chat: new ort.Tensor('int64', neighborIds, [1, slots, CHAT_SLOTS]),
+      neighbor_padding: new ort.Tensor('bool', padding, [1, slots, CHAT_SLOTS]),
+    };
+  const result = await session.run(feeds);
   const output = result.action_probabilities;
   if (!output || output.data.length !== slots * ACTIONS) {
     throw new Error('Unexpected browser DMM output shape.');

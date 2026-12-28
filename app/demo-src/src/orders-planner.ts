@@ -72,7 +72,7 @@ export function mountPlanner(root: HTMLElement, host: Host, preset: () => Scenar
         <label>Movement<select id="plan-model">
           <option value="bfs">BFS / quick estimate</option>
           <option value="dmm">DMM / ${import.meta.env.VITE_STATIC_RUNTIME === '1' ? 'browser' : 'local'}</option>
-          ${import.meta.env.VITE_STATIC_RUNTIME === '1' ? '' : '<option value="tmm">TMM / local</option>'}
+          <option value="tmm">TMM / ${import.meta.env.VITE_STATIC_RUNTIME === '1' ? 'browser' : 'local'}</option>
         </select></label>
       </div>
       <div class="setup-grid ops-triple" id="plan-fleet">

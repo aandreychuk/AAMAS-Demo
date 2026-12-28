@@ -82,13 +82,14 @@ require several robots, pallets and trips.</p>
    Robots bring pallets to refill docks.</li>
 </ol>
 <p>GitHub Pages hosts the video and a browser build of the interactive simulator.
-The Pages build runs DMM inference locally in the browser with ONNX Runtime Web
-and WebAssembly. The local setup additionally provides the MLX and TMM backends.</p>
+The Pages build runs DMM and TMM inference locally in the browser with ONNX
+Runtime Web and WebAssembly. The local setup additionally provides the MLX
+backends.</p>
 <p>The browser build is published by the <code>Deploy demo to GitHub Pages</code> workflow.
 It does not send observations to a hosted inference service. The page downloads
-the WebAssembly movement core and the checked-in DMM ONNX graph, then runs both
-simulation and inference on the visitor's device. TMM remains available in the
-local MLX/CPU setup, where its NumPy/MLX implementation is included.</p>
+the WebAssembly movement core and the checked-in policy graphs, then runs both
+simulation and inference on the visitor's device. A new browser policy can be
+added by registering its ONNX graph and adapter in the browser policy module.</p>
 <h2>Run locally</h2>
 <p>Use a recent desktop browser with WebGL, Node.js 24 or newer, pnpm 11.25.0
 and <a href="https://docs.astral.sh/uv/">uv</a> for the Python dependencies. The first

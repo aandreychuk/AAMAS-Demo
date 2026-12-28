@@ -54,7 +54,10 @@ class Policy:
         grid = F.avg_pool2d(grid, 3, stride=2).flatten(2).transpose(1, 2)
         grid = grid + w[ENC + "spatial_positions"] + w[ENC + "token_types"][0]
         ids = obs[:, 121:251].reshape(len(obs), 13, 10)
-        pad = F.pad((ids == c.empty_token_code).all(-1), (25, 0), value=False)
+        # Concatenation keeps the boolean padding path exportable on the
+        # older PyTorch version used by the checked-in CPU harness.
+        pad = torch.cat((torch.zeros((len(obs), 25), dtype=torch.bool, device=obs.device),
+                         (ids == c.empty_token_code).all(-1)), 1)
         x = F.silu(linear(emb[ids].flatten(2), ENC + "neighbor_mlp.0"))
         x = linear(x, ENC + "neighbor_mlp.2") + w[ENC + "neighbor_slots"] + w[ENC + "token_types"][1]
         tokens = torch.cat((grid, x), 1)

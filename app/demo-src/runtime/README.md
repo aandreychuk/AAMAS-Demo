@@ -48,6 +48,14 @@ script constructs 1,000-slot FP32, FP16 and WebGPU FP16 graphs from the
 100-slot versions, updating shape constants and expanded empty messages
 while retaining the learned weights.
 
+## Agent13DMM browser export
+
+The TMM option uses the checked-in Agent13DMM arrays. To regenerate the fixed
+browser graphs, run `python3 runtime/export_agent13_tmm_onnx.py` from this
+directory with PyTorch and ONNX installed. The resulting
+`agent13-tmm-100.onnx` and `agent13-tmm-1000.onnx` files use the same
+`[agents, 256]` / `[agents, 13]` observation contract as the CPU adapter.
+
 ### Communication trace
 
 The maze example uses four communication rounds to show how votes change

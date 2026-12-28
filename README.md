@@ -29,14 +29,15 @@ require several robots, pallets and trips.
    Robots bring pallets to refill docks.
 
 GitHub Pages hosts the video and a browser build of the interactive simulator.
-The Pages build runs DMM inference locally in the browser with ONNX Runtime Web
-and WebAssembly. The local setup additionally provides the MLX and TMM backends.
+The Pages build runs DMM and TMM inference locally in the browser with ONNX
+Runtime Web and WebAssembly. The local setup additionally provides the MLX
+backends.
 
 The browser build is published by the `Deploy demo to GitHub Pages` workflow.
 It does not send observations to a hosted inference service. The page downloads
-the WebAssembly movement core and the checked-in DMM ONNX graph, then runs both
-simulation and inference on the visitor's device. TMM remains available in the
-local MLX/CPU setup, where its NumPy/MLX implementation is included.
+the WebAssembly movement core and the checked-in policy graphs, then runs both
+simulation and inference on the visitor's device. A new browser policy can be
+added by registering its ONNX graph and adapter in the browser policy module.
 
 ## Run locally
 
