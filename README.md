@@ -141,5 +141,5 @@ order to shipment with each CPU policy.
 
 - [Simulator architecture, controls and source map](https://github.com/aandreychuk/AAMAS-Demo/blob/main/app/demo-src/README.md)
 - [Worker protocol](https://github.com/aandreychuk/AAMAS-Demo/blob/main/app/demo-src/docs/protocol.md)
-- [Model export and optional native tools](https://github.com/aandreychuk/AAMAS-Demo/blob/main/app/demo-src/runtime/README.md)
+- [Policy assets and export](https://github.com/aandreychuk/AAMAS-Demo/blob/main/app/demo-src/runtime/README.md)
 - [Model provenance and third-party notices](https://github.com/aandreychuk/AAMAS-Demo/blob/main/CREDITS.md)

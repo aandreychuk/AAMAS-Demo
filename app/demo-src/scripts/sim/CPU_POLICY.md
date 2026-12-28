@@ -28,11 +28,12 @@ node scripts/sim/cpu-policy.mjs
    for one unit of product A. The check fails if the simulator reports an
    error or the unit has not shipped by tick 1,000.
 
-Each tick, the worker receives five action probabilities per slot. DMM
-uses `public/runtime/fastdmm-0.8m.onnx` through ONNX Runtime Web with the
-WASM provider. TMM uses `app/agent13-weights.npz` through NumPy. Both paths
-use FP32 on CPU. These checks measure numerical agreement and exercise
-order fulfillment. They provide no timing data for Metal or WebGPU.
+Each tick, the worker receives five action probabilities per slot. DMM uses
+`public/runtime/fastdmm-0.8m.onnx` through ONNX Runtime Web with the WASM
+provider. The CPU harness evaluates TMM from `app/agent13-weights.npz` through
+NumPy. The Pages build uses the checked-in `agent13-tmm-*.onnx` graphs instead.
+Both paths use FP32 on CPU. These checks measure numerical agreement and
+exercise order fulfillment. They provide no timing data for Metal or WebGPU.
 
 ## Try it in the browser
 

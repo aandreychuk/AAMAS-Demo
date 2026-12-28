@@ -1,19 +1,25 @@
-# Warehouse protocols
+# Orders worker protocol
 
-The [Orders worker](../src/orders-runtime.worker.ts) exchanges structured
-messages with the renderer (protocol 6). It sends tensors to a local policy
-service over HTTP. The optional [native bridge](../runtime/bridge.py)
-streams the original lifelong scenario over a loopback WebSocket (protocol 5).
-The two simulators share a binary robot record. Only Orders sends complete
-order, inventory and conveyor state.
+The active warehouse simulator runs in a browser worker. The renderer sends
+control messages to `orders-runtime.worker.ts`, and the worker publishes
+snapshots, deltas, compact robot frames and telemetry. The current protocol
+version is 6.
 
-## Orders startup and updates
+## Startup
 
-The renderer sends `activity` with `active: true` for an active view and
-`start` with `model: "dmm"` or `"tmm"`. The worker loads the WebAssembly
-core and prepares the selected model. It reports progress through
-`initialization` and `status` messages. The following fields are a subset
-of a typical `hello` response.
+The renderer sends `activity` and then `start`.
+
+```jsonl
+{ "type": "control", "action": "activity", "active": true }
+{ "type": "control", "action": "start", "model": "dmm" }
+```
+
+The model is `dmm` or `tmm`. The worker loads the WebAssembly movement core and
+prepares the selected policy. In the Pages build, policy inference stays in the
+browser through ONNX Runtime Web. In local development, the same client can
+send the tensors to the MLX or CPU service at `/__mlx/warehouse/N?model=...`.
+
+A `hello` message identifies the world and the selected backend.
 
 ```json
 {
@@ -30,58 +36,70 @@ of a typical `hello` response.
 }
 ```
 
-The full message also identifies the backend and device, layout, playback
-state and inference timing. Each simulation reset creates a new generation.
+`generation` changes whenever the simulation is restarted or reconfigured.
+Messages from an older generation must be discarded.
 
-- `sim-snapshot` replaces the current world, including configuration,
+## State messages
+
+- `initialization` reports startup stages and progress.
+- `status` reports `planning`, `running`, `paused` or `stopped`.
+- `sim-snapshot` replaces the complete world state. It includes configuration,
   products, demand, inventory, orders, locations, trips, robots, stations,
   boxes and statistics.
-- `sim-delta` updates entities by ID and lists removed orders, boxes and
-  trips. Apply deltas only within the same generation and in consecutive
-  tick order. If a tick is missing, request a `snapshot`.
-- `orders-frame` carries a transferable `ArrayBuffer` in `frame`. The
-  renderer uses it only with matching `generation` and `tick` values.
-  `boxes` supplies the conveyor positions for that tick.
-- `metrics` reports inference time, simulation statistics and dashboard
-  telemetry. Debug mode also sends `sim-journal` events.
+- `sim-delta` updates entities by ID and lists removed orders, boxes and trips.
+  Apply a delta only when its generation matches and its tick follows the
+  previous tick. Request a snapshot after a gap.
+- `orders-frame` contains a transferable `ArrayBuffer` with compact robot and
+  tow-vehicle records. The renderer uses it only for the matching generation
+  and tick.
+- `metrics` reports inference timing, simulation statistics and dashboard
+  telemetry.
+- `sim-journal` contains debug events when debug mode is enabled.
 
-See [the message types](../src/sim/world.ts) and
-[the renderer's state store](../src/sim/store.ts) for field definitions and
-synchronization. Interpolation affects rendering only.
+The renderer may interpolate positions between frames. Interpolation never
+changes the simulation state.
 
-## Policy HTTP requests
+## Policy inference
 
-The [policy client](../src/local-mlx.ts) sends requests to
-`/__mlx/warehouse/N?model=dmm` or `/__mlx/warehouse/N?model=tmm` on the same
-origin. Replace `N` with the smallest supported slot count that accommodates
-the fleet, one of 100, 150, 200, 300 or 1,000. The [CPU test service](../scripts/sim/CPU_POLICY.md)
-supports 100 slots only.
+The worker builds 256 observation tokens and 13 neighbor IDs per robot. The
+policy returns five probabilities in this action order.
 
-| Request | Payload | Response |
-| --- | --- | --- |
-| `GET` | Empty | Prepare the model. The JSON fields `backend` and `device` identify the provider. |
-| `POST` | `int32[N,256]` observations followed by `int32[N,13]` neighbor IDs | `float32[N,5]` action probabilities and a positive `X-MLX-Inference-Ms` header. |
+| Action | ID |
+| --- | ---: |
+| Wait | 0 |
+| Up | 1 |
+| Down | 2 |
+| Left | 3 |
+| Right | 4 |
 
-The binary request uses `application/octet-stream`. Each row orders actions
-as wait, up, down, left and right. The worker applies movement guidance
-and any manual controls, then runs the WebAssembly PIBT planner to select
-conflict-free moves. A late response from a previous generation is discarded.
+For the local HTTP adapter, a `POST` to `/__mlx/warehouse/N?model=dmm` or
+`/__mlx/warehouse/N?model=tmm` contains an `application/octet-stream` payload.
+It stores `int32[N,256]` observations followed by `int32[N,13]` neighbor IDs.
+The response is `float32[N,5]` and includes a positive
+`X-MLX-Inference-Ms` header. `N` is 100, 150, 200, 300 or 1,000 in the local
+service. The Pages adapter uses the same policy result shape and selects the
+fixed 100- or 1,000-slot ONNX graph locally.
 
-## Binary frame
+The WebAssembly core applies manual-control overrides and PIBT shielding after
+inference. A late inference response is ignored when the generation changed.
 
-Both formats use little-endian fields. The native bridge sends each buffer
-directly as a WebSocket binary message. A buffer for `N` robots occupies
-`16 + 36 × N + 16` bytes.
+## Compact robot frame
+
+`orders-frame.frame` is a little-endian `ArrayBuffer` with this layout.
+
+- Header: 16 bytes.
+- Robot records: 36 bytes per robot.
+- Tow-vehicle record: 16 bytes.
 
 | Header offset | Type | Meaning |
 | ---: | --- | --- |
 | 0 | `uint32` | Magic value `0x4d415046` |
-| 4 | `uint16` | Protocol version (6 for Orders, 5 for native) |
-| 6 | `uint16` | Shipped orders (6) or completed tasks (5), capped at 65,535 |
+| 4 | `uint16` | Protocol version 6 |
+| 6 | `uint16` | Shipped-order count, capped at 65,535 |
 | 8 | `uint32` | Simulation tick |
 | 12 | `uint32` | Robot count |
 
-Each robot record starts at byte `16 + 36 × id`.
+Each robot record starts at `16 + 36 × id`.
 
 | Record offset | Type | Meaning |
 | ---: | --- | --- |
@@ -90,56 +108,27 @@ Each robot record starts at byte `16 + 36 × id`.
 | 8 | `float32` | Grid Y |
 | 12 | `uint8` | Status bits |
 | 13 | `uint8` | Stage |
-| 14 | `uint16` | Pallet ID |
-| 16 | `uint32` | Trip ID (6) or task ID (5) |
-| 20, 22 | `int16` each | Packing or unloading station X, Y |
-| 24, 26 | `int16` each | Reloading station X, Y |
+| 14 | `uint16` | Pallet ID, or `0xffff` |
+| 16 | `uint32` | Trip ID, or `0xffffffff` |
+| 20, 22 | `int16` each | Packing station X, Y |
+| 24, 26 | `int16` each | Reload station X, Y |
 | 28 | `uint8` | Items remaining on the pallet |
-| 29 | `uint8` | Pallet capacity (12) |
+| 29 | `uint8` | Pallet capacity, normally 12 |
 | 30 | `uint8` | Recovery state |
 | 31 | `uint8` | Reserved |
-| 32, 34 | `int16` each | Physical pallet X, Y when available |
+| 32, 34 | `int16` each | Physical pallet X, Y, or `-1` |
 
-IDs `0xffff` (pallet) and `0xffffffff` (trip or task) indicate an absent
-assignment. In Orders, a relocation can have a pallet ID without a trip ID.
-Missing coordinates use `-1`. The compact stage codes are 0 for pickup,
-1 for packing or unloading, 2 for reloading and 3 for return to storage.
-Orders also uses 0 when idle. Consult the snapshot or delta for the precise
-trip stage.
+Status bits are position unchanged, carrying a pallet, stage changed, waiting
+or reloading, and recovery. Recovery codes are 0 normal, 1 waiting for tow,
+2 being transported, 3 being repaired and 4 recovering a stranded pallet.
 
-| Status bit | Orders (6) | Native (5) |
-| ---: | --- | --- |
-| 0 | Position unchanged since last tick | Position unchanged since last frame |
-| 1 | Carrying a pallet | Carrying a pallet |
-| 2 | Stage or trip changed | Stage or pallet changed |
-| 3 | Waiting for, traveling to or performing a reload | Task requires a reload |
-| 4 | Robot in recovery | Robot failed |
-| 5 | Unused | Repaired robot recovering a dropped pallet |
-
-Recovery codes are 0 for normal operation, 1 for waiting for a tow, 2 for
-transport and 3 for repair. Code 4 marks a stranded pallet in Orders or
-pallet recovery in the native scenario.
-
-A single 16-byte tow record follows the robot records.
-
-| Record offset | Type | Meaning |
-| ---: | --- | --- |
-| 0, 4 | `float32` each | Grid X, Y |
-| 8 | `uint8` | Vehicle state |
-| 9 | `uint8` | Reserved |
-| 10 | `uint16` | Target robot or `0xffff` |
-| 12 | `uint16` | Queued failures |
-| 14 | `uint16` | Reserved |
-
-The vehicle states are 0 for idle, 1 for driving to a robot, 2 for
-transport to repair, 3 for returning to the depot and 4 for lifting a robot.
-The renderer also accepts older protocol 1–4 frames with version-specific
-record lengths.
+The tow record contains vehicle X/Y coordinates, state, target robot and queued
+failure count. Vehicle states are idle, driving to a robot, transporting to the
+repair station, returning to the depot and lifting.
 
 ## Controls
 
-Each line below represents a separate message. The renderer sends an object
-to the Orders worker or JSON text to the native WebSocket.
+Each control message has `type: "control"`.
 
 ```jsonl
 { "type": "control", "action": "pause" }
@@ -154,11 +143,11 @@ to the Orders worker or JSON text to the native WebSocket.
 { "type": "control", "action": "stop" }
 ```
 
-`pause` preserves state. `step` advances one tick while paused and active.
-`run` resumes stepping. `stop` starts a fresh simulation paused at tick
-zero. `fail` requests a tow. Choosing robot `-1` releases manual control.
+`pause` preserves state. `step` advances one tick while paused. `run` resumes
+stepping. `stop` starts a fresh simulation paused at tick zero. `fail` requests
+recovery for a selected robot. Choosing agent `-1` releases manual control.
 
-Examples specific to Orders follow.
+Orders and policy changes use these additional messages.
 
 ```jsonl
 { "type": "control", "action": "order", "lines": [{ "code": "A", "quantity": 1 }] }
@@ -166,10 +155,6 @@ Examples specific to Orders follow.
 { "type": "control", "action": "snapshot" }
 ```
 
-The Orders `layout` control accepts `storageLocations`, `agents` and optional
-`floorSpec`, `initialStock` and `denseStorage` fields. The worker validates
-the replacement before restarting. The native bridge's `layout` control takes
-`pallets` and an optional agent count. It checks access to the service aisles,
-writes the revised layout, regenerates 1,000 starts and 4,000 task templates,
-and restarts the native process. The default WebSocket address is
-`ws://127.0.0.1:18765`.
+The `layout` control accepts `floorSpec`, `storageLocations`, `agents`,
+`initialStock` and `denseStorage`. The worker validates the replacement before
+restarting the world.
