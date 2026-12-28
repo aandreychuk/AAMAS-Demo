@@ -2,7 +2,7 @@
 
 ## Movement policies
 
-The simulator includes two inference policies from MAPF Operations Deck.
+The simulator includes two inference policies from Fulfillment Flow.
 The DMM option uses the DMM-0.8M model. The TMM option uses the Agent13DMM
 implementation. The configurations and weights are paired as follows.
 

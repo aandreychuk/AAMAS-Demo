@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#091015">
   <meta name="description" content="Follow an order through a simulated warehouse with 100 robots. Watch a breakdown, recovery and a live change in demand. A 4 minute 44 second demonstration.">
-  <title>MAPF Operations Deck · AAMAS 2027</title>
+  <title>Fulfillment Flow · AAMAS 2027</title>
   <link rel="icon" href="docs/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="docs/film.css">
   <script src="docs/film.js" defer></script>
@@ -15,7 +15,7 @@
     <header>
       <div>
         <p><img width="22" height="22" src="docs/mark.svg" alt="">AAMAS 2027 <span>Demonstration</span></p>
-        <h1>MAPF Operations Deck</h1>
+        <h1>Fulfillment Flow</h1>
       </div>
       <a class="download" href="docs/demo.mov" download="MAPF-Operations-Deck.mov" aria-label="Download MOV, 96 MB">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -24,7 +24,7 @@
       </a>
     </header>
     <div class="screen">
-      <video id="film" aria-label="MAPF Operations Deck demonstration" controls playsinline
+      <video id="film" aria-label="Fulfillment Flow demonstration" controls playsinline
              preload="metadata" width="1280" height="720" poster="docs/warehouse.jpg">
         <source src="docs/demo.mp4" type="video/mp4">
         <source src="docs/demo.mov" type="video/quicktime">
@@ -57,8 +57,8 @@
     </div>
     <section class="readme" id="readme" aria-label="Project README">
       <div class="readme-content">
-<h1>MAPF Operations Deck</h1>
-<p><strong>An interactive warehouse simulator for lifelong multi-agent pathfinding.</strong></p>
+<h1>Fulfillment Flow</h1>
+<p><strong>An Interactive Testbed for Adaptive Multi-Agent Warehouse Operations.</strong></p>
 <p><a href="https://aandreychuk.github.io/AAMAS-Demo/demo/">Open the interactive browser demo</a> · <a href="https://aandreychuk.github.io/AAMAS-Demo/">Watch the 4:44 demonstration</a> · <a href="https://raw.githubusercontent.com/aandreychuk/AAMAS-Demo/main/docs/demo.mov">Download MOV</a> · <a href="docs/demo.en.vtt">English captions</a> · <a href="#run-locally">Run locally</a></p>
 <p><a href="https://aandreychuk.github.io/AAMAS-Demo/"><img alt="Warehouse with mobile robots, storage racks and packing arms along a central conveyor" src="docs/warehouse.jpg" /></a></p>
 <p>What happens to an order when a robot carrying one of its pallets breaks down?
@@ -190,10 +190,10 @@ uv run --python 3.12 --with numpy node scripts/sim/cpu-policy.mjs
 The final command checks DMM against reference actions and follows a manual
 order to shipment with each CPU policy.</p>
 <ul>
-<li><a href="app/demo-src/README.md">Simulator architecture, controls and source map</a></li>
-<li><a href="app/demo-src/docs/protocol.md">Worker protocol</a></li>
-<li><a href="app/demo-src/runtime/README.md">Model export and optional native tools</a></li>
-<li><a href="CREDITS.md">Model provenance and third-party notices</a></li>
+<li><a href="https://github.com/aandreychuk/AAMAS-Demo/blob/main/app/demo-src/README.md">Simulator architecture, controls and source map</a></li>
+<li><a href="https://github.com/aandreychuk/AAMAS-Demo/blob/main/app/demo-src/docs/protocol.md">Worker protocol</a></li>
+<li><a href="https://github.com/aandreychuk/AAMAS-Demo/blob/main/app/demo-src/runtime/README.md">Model export and optional native tools</a></li>
+<li><a href="https://github.com/aandreychuk/AAMAS-Demo/blob/main/CREDITS.md">Model provenance and third-party notices</a></li>
 </ul>
       </div>
     </section>

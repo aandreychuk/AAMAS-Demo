@@ -1,4 +1,4 @@
-"""Serve MAPF Operations Deck and run DMM or TMM inference on Apple silicon."""
+"""Serve Fulfillment Flow and run DMM or TMM inference on Apple silicon."""
 
 import argparse
 import asyncio

@@ -1,6 +1,6 @@
-# MAPF Operations Deck
+# Fulfillment Flow
 
-**An interactive warehouse simulator for lifelong multi-agent pathfinding.**
+**An Interactive Testbed for Adaptive Multi-Agent Warehouse Operations.**
 
 [Open the interactive browser demo](https://aandreychuk.github.io/AAMAS-Demo/demo/) · [Watch the 4:44 demonstration](https://aandreychuk.github.io/AAMAS-Demo/) · [Download MOV](https://raw.githubusercontent.com/aandreychuk/AAMAS-Demo/main/docs/demo.mov) · [English captions](docs/demo.en.vtt) · [Run locally](#run-locally)
 
@@ -137,7 +137,7 @@ The simulator suite covers dispatch, service, inventory and fault recovery.
 The final command checks DMM against reference actions and follows a manual
 order to shipment with each CPU policy.
 
-- [Simulator architecture, controls and source map](app/demo-src/README.md)
-- [Worker protocol](app/demo-src/docs/protocol.md)
-- [Model export and optional native tools](app/demo-src/runtime/README.md)
-- [Model provenance and third-party notices](CREDITS.md)
+- [Simulator architecture, controls and source map](https://github.com/aandreychuk/AAMAS-Demo/blob/main/app/demo-src/README.md)
+- [Worker protocol](https://github.com/aandreychuk/AAMAS-Demo/blob/main/app/demo-src/docs/protocol.md)
+- [Model export and optional native tools](https://github.com/aandreychuk/AAMAS-Demo/blob/main/app/demo-src/runtime/README.md)
+- [Model provenance and third-party notices](https://github.com/aandreychuk/AAMAS-Demo/blob/main/CREDITS.md)
