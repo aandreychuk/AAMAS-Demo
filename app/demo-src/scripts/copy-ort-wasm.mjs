@@ -6,5 +6,10 @@ const source = resolve(root, 'node_modules/onnxruntime-web/dist');
 const target = resolve(root, 'public/ort');
 await mkdir(target, { recursive: true });
 for (const name of await readdir(source)) {
-  if (name.endsWith('.wasm')) await cp(resolve(source, name), resolve(target, name));
+  // ORT 1.30 loads the selected WASM build through a sibling ESM loader
+  // (for example ort-wasm-simd-threaded.jsep.mjs). Pages must contain both
+  // that module and its matching binary.
+  if (name.startsWith('ort-wasm-') && (name.endsWith('.wasm') || name.endsWith('.mjs'))) {
+    await cp(resolve(source, name), resolve(target, name));
+  }
 }
