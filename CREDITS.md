@@ -34,5 +34,4 @@ license for the bundled model weights.
 
 The demonstration features the warehouse simulator running with the
 original policies. The camera work and playback timing were edited for the
-film. English narration was synthesized locally with Kokoro using the
-`bm_george` voice.
+film. English narration was generated with [ElevenLabs](https://elevenlabs.io/).

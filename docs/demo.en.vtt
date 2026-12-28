@@ -1,377 +1,306 @@
 WEBVTT
 
 1
-00:00:00.910 --> 00:00:03.850
+00:00:00.720 --> 00:00:03.278
 A hundred robots share this warehouse.
 
 2
-00:00:04.120 --> 00:00:07.550
-Watch the one carrying the purple pallet.
+00:00:04.020 --> 00:00:06.523
+Watch the one carrying
+the purple pallet.
 
 3
-00:00:07.610 --> 00:00:09.960
-It's on its way to a packing station
+00:00:07.400 --> 00:00:10.580
+On its way to the packing station,
+it breaks down.
 
 4
-00:00:10.020 --> 00:00:11.420
-when it breaks down.
+00:00:11.260 --> 00:00:12.620
+[Descending beep]
 
 5
-00:00:11.480 --> 00:00:12.810
-[Motor stops]
+00:00:12.680 --> 00:00:15.104
+Does the order have to wait for repairs?
 
 6
-00:00:13.350 --> 00:00:15.720
-What happens to the order?
-
-7
-00:00:16.960 --> 00:00:20.130
+00:00:16.980 --> 00:00:18.924
 This is Fulfillment Flow.
 
+7
+00:00:20.810 --> 00:00:22.651
+Take control of a robot.
+
 8
-00:00:20.720 --> 00:00:22.560
-In multi-agent pathfinding,
+00:00:22.970 --> 00:00:24.436
+Interrupt a delivery.
 
 9
-00:00:22.620 --> 00:00:25.430
-robots need routes that don't collide.
+00:00:24.920 --> 00:00:30.029
+Then redesign the floor, raise demand,
+and see which orders make it out.
 
 10
-00:00:25.570 --> 00:00:27.880
-In basic pickup and delivery,
+00:00:30.900 --> 00:00:34.710
+How can a warehouse keep shipping orders
+as conditions change?
 
 11
-00:00:27.940 --> 00:00:30.680
-each task gives you both endpoints.
+00:00:35.680 --> 00:00:39.632
+At every tick, the dispatcher checks
+stock and unfinished work.
 
 12
-00:00:30.860 --> 00:00:33.780
-Here, customers just order products.
+00:00:41.090 --> 00:00:45.514
+It decides which robots will bring
+which pallets to each packing station.
 
 13
-00:00:33.840 --> 00:00:37.020
-The warehouse has to create the trips.
+00:00:47.120 --> 00:00:48.786
+Take order 024.
 
 14
-00:00:37.140 --> 00:00:38.670
-Take order 24.
-
-15
-00:00:38.730 --> 00:00:42.070
+00:00:48.841 --> 00:00:51.265
 Four different products go into one box.
 
+15
+00:00:52.350 --> 00:00:57.651
+For two units of E, the dispatcher
+picks pallet 235 and robot 039.
+
 16
-00:00:42.190 --> 00:00:44.160
-For item E,
+00:00:58.530 --> 00:01:01.257
+It also chooses where
+to put the pallet back.
 
 17
-00:00:44.220 --> 00:00:48.330
-the dispatcher chooses
-pallet 235 and robot 39.
+00:01:02.600 --> 00:01:05.841
+One part of that job
+is multi-agent pathfinding.
 
 18
-00:00:48.440 --> 00:00:52.220
-It also chooses where
-to put pallets back.
+00:01:06.070 --> 00:01:08.234
+Where should each robot move next?
 
 19
-00:00:52.610 --> 00:00:55.480
-And who decides how the robots move?
+00:01:08.820 --> 00:01:11.006
+Here's what robot 060 sees.
 
 20
-00:00:55.560 --> 00:00:58.680
-Let's slow down one simulation tick.
+00:01:11.061 --> 00:01:15.007
+The numbers show which nearby cells
+bring it closer to its goal.
 
 21
-00:00:58.820 --> 00:01:01.100
-Here's what robot 60 sees.
-
-22
-00:01:01.160 --> 00:01:06.250
-Each square shows how the distance
-to its goal changes across the floor.
-
-23
-00:01:06.610 --> 00:01:08.780
+00:01:16.300 --> 00:01:18.486
 The neural policy, DMM,
 
+22
+00:01:18.541 --> 00:01:22.745
+also considers nearby robots,
+their goals and recent moves.
+
+23
+00:01:22.800 --> 00:01:27.437
+Over four rounds, robots exchange
+messages and refine their preferences.
+
 24
-00:01:08.840 --> 00:01:12.490
-uses nearby robots’ goals
-and recent moves.
+00:01:28.470 --> 00:01:30.592
+The closer cell is occupied.
 
 25
-00:01:12.610 --> 00:01:18.170
-In four rounds of messages, they refine
-which way to move, or whether to wait.
+00:01:31.440 --> 00:01:33.986
+060 prefers a step away from its goal.
 
 26
-00:01:18.560 --> 00:01:21.690
-97 occupies the closer cell.
+00:01:34.042 --> 00:01:36.312
+But 028 wants the same cell.
 
 27
-00:01:21.750 --> 00:01:24.520
-60 favours a step away from its goal.
-
-28
-00:01:24.580 --> 00:01:27.030
-28 wants that cell too.
-
-29
-00:01:27.310 --> 00:01:31.520
+00:01:37.470 --> 00:01:41.349
 A separate planner checks for collisions
 and picks a joint move.
 
+28
+00:01:42.100 --> 00:01:45.289
+060 gets the cell. 028 steps back.
+
+29
+00:01:45.900 --> 00:01:47.911
+Next tick, they decide again.
+
 30
-00:01:31.610 --> 00:01:33.060
-60 gets the cell.
+00:01:50.160 --> 00:01:55.455
+Back to our order. Select robot 039
+to inspect its load and destination.
 
 31
-00:01:33.120 --> 00:01:35.310
-28 steps back.
-
-32
-00:01:35.810 --> 00:01:39.680
-The next decision starts
-from those new positions.
-
-33
-00:01:40.220 --> 00:01:41.980
-Now, back to our order.
-
-34
-00:01:42.040 --> 00:01:46.760
-Select robot 39 to inspect
-its load and destination.
-
-35
-00:01:47.120 --> 00:01:48.330
-Take control.
-
-36
-00:01:48.390 --> 00:01:50.290
+00:01:57.280 --> 00:01:59.286
 The arrow points to its goal.
 
+32
+00:01:59.341 --> 00:02:01.744
+Take control, and drive the other way.
+
+33
+00:02:03.350 --> 00:02:07.083
+The fleet keeps moving.
+Now click Break & Tow.
+
+34
+00:02:07.850 --> 00:02:09.951
+The tow vehicle gets priority.
+
+35
+00:02:11.980 --> 00:02:16.798
+The dispatcher hands the unfinished trip
+to robot 013, just one cell away.
+
+36
+00:02:17.990 --> 00:02:22.834
+Watch the pallet. When the tow vehicle
+lifts the robot, the stock stays behind.
+
 37
-00:01:50.350 --> 00:01:52.420
-We can drive the other way.
+00:02:24.840 --> 00:02:28.018
+By tick 189, 013 has the pallet.
 
 38
-00:01:53.130 --> 00:01:54.710
-The fleet keeps moving.
+00:02:29.240 --> 00:02:33.240
+The delivery continues while
+the first robot is still being towed.
 
 39
-00:01:54.770 --> 00:01:56.550
-Now click Break and Tow.
+00:02:34.540 --> 00:02:38.356
+Robot 039 returns to service at tick 213.
 
 40
-00:01:56.650 --> 00:01:57.660
-[Warning tone]
+00:02:39.950 --> 00:02:43.144
+At the station, the arm packs
+the last two items.
 
 41
-00:01:57.720 --> 00:02:01.360
-A rescue vehicle gets priority
-on the floor.
+00:02:43.920 --> 00:02:47.617
+The order counts as shipped
+when the box leaves the conveyor.
 
 42
-00:02:01.510 --> 00:02:04.860
-Meanwhile, the dispatcher hands
-the unfinished trip
+00:02:49.500 --> 00:02:54.512
+For order 024, that's 141 ticks
+from placement to shipment.
 
 43
-00:02:04.920 --> 00:02:07.640
-to robot 13, one cell away.
+00:02:55.860 --> 00:02:57.786
+Now let's try another floor.
 
 44
-00:02:08.120 --> 00:02:09.540
-Watch the pallet.
+00:02:57.841 --> 00:03:00.107
+Choose the central conveyor preset.
 
 45
-00:02:09.600 --> 00:02:13.980
-The tow vehicle takes the robot away,
-leaving the stock behind.
-
-46
-00:02:15.020 --> 00:02:18.800
-13 picks it up and continues
-the delivery.
-
-47
-00:02:19.320 --> 00:02:21.410
-One robot heads for repairs.
-
-48
-00:02:21.470 --> 00:02:23.900
-The other heads for packing.
-
-49
-00:02:24.510 --> 00:02:29.610
-By tick 213, 39 is back in service.
-
-50
-00:02:30.120 --> 00:02:32.100
-The arm packs the last items.
-
-51
-00:02:32.160 --> 00:02:34.680
-But when do we count a shipment?
-
-52
-00:02:35.510 --> 00:02:38.790
-Only when the box leaves the conveyor.
-
-53
-00:02:39.410 --> 00:02:41.290
-Order 24 made it out,
-
-54
-00:02:41.350 --> 00:02:45.150
-141 ticks after it was placed.
-
-55
-00:02:45.900 --> 00:02:48.690
-Now let's try a different floor.
-
-56
-00:02:48.750 --> 00:02:52.060
-Select the central conveyor preset.
-
-57
-00:02:52.320 --> 00:02:54.890
-In the editor, we can change racks,
-
-58
-00:02:54.950 --> 00:02:57.950
+00:03:02.190 --> 00:03:06.345
+In the editor, we can move racks,
 belts and packing stations.
 
-59
-00:02:58.080 --> 00:03:00.250
+46
+00:03:08.010 --> 00:03:11.553
 Let's add two arms,
-
-60
-00:03:00.310 --> 00:03:03.400
 one on each side of the belt.
 
-61
-00:03:03.770 --> 00:03:06.730
-That gives us 30 packing stations,
+47
+00:03:13.770 --> 00:03:17.283
+Now 100 robots serve 30 packing stations.
 
-62
-00:03:06.790 --> 00:03:09.560
-served by 100 robots.
-
-63
-00:03:09.940 --> 00:03:12.290
-We can also change demand
-
-64
-00:03:12.350 --> 00:03:14.870
-while the warehouse is running.
-
-65
-00:03:15.180 --> 00:03:18.890
-Let's raise the target from 350 to 600
-
-66
-00:03:18.950 --> 00:03:22.560
-orders per thousand ticks.
-
-67
-00:03:23.000 --> 00:03:25.530
+48
+00:03:19.913 --> 00:03:23.794
 As the arms empty the pallets,
-
-68
-00:03:25.590 --> 00:03:28.040
 another decision becomes urgent.
 
-69
-00:03:28.100 --> 00:03:30.860
+49
+00:03:23.849 --> 00:03:25.788
 When should we order more stock?
 
-70
-00:03:30.970 --> 00:03:33.830
-The supply planner uses past orders
+50
+00:03:28.003 --> 00:03:31.696
+The supply planner estimates
+future demand from past orders.
 
-71
-00:03:33.890 --> 00:03:36.510
-to estimate how much we'll need.
-
-72
-00:03:36.650 --> 00:03:39.210
-It also accounts for the minimum time
-
-73
-00:03:39.270 --> 00:03:42.380
+51
+00:03:33.593 --> 00:03:38.018
+It has to allow for a minimum interval
 between purchases of each product.
 
-74
-00:03:42.490 --> 00:03:44.660
-Once space is reserved,
+52
+00:03:39.623 --> 00:03:44.207
+Once space is reserved, this batch
+takes 180 ticks to arrive.
 
-75
-00:03:44.720 --> 00:03:48.760
-this batch takes 180 ticks to arrive.
-
-76
-00:03:48.960 --> 00:03:51.310
+53
+00:03:46.043 --> 00:03:49.377
 A robot still has to bring
+the pallet to a refill dock.
 
-77
-00:03:51.370 --> 00:03:54.240
-a pallet to the refill dock.
+54
+00:03:51.573 --> 00:03:55.028
+We can also change demand
+while the warehouse is running.
 
-78
-00:03:54.500 --> 00:03:57.400
-How well did the warehouse keep up?
+55
+00:03:56.643 --> 00:04:01.831
+Let's raise the target from 350
+to 600 orders per 1,000 ticks.
 
-79
-00:03:57.530 --> 00:04:00.000
-Over the next thousand ticks,
+56
+00:04:04.410 --> 00:04:06.658
+So, did the warehouse keep up?
 
-80
-00:04:00.060 --> 00:04:03.420
+57
+00:04:07.520 --> 00:04:12.838
+In the 1,000 ticks after demand rose,
 595 orders arrived.
 
-81
-00:04:03.570 --> 00:04:07.020
+58
+00:04:13.580 --> 00:04:16.287
 Only 323 shipped.
 
-82
-00:04:07.280 --> 00:04:11.190
+59
+00:04:17.390 --> 00:04:21.164
 Open orders climbed from 58 to 330.
 
-83
-00:04:11.250 --> 00:04:16.030
-Shipping times more than doubled
-at the 95th percentile.
+60
+00:04:21.230 --> 00:04:26.231
+In the final samples, the 95th percentile
+shipping time more than doubled.
 
-84
-00:04:16.160 --> 00:04:20.060
-We can switch from DMM to TMM mid-run.
+61
+00:04:26.380 --> 00:04:29.306
+Switch from DMM to TMM mid-run.
 
-85
-00:04:20.120 --> 00:04:22.030
-Both guide movement.
+62
+00:04:29.361 --> 00:04:33.725
+The movement policy changes, while
+the same dispatcher assigns the work.
 
-86
-00:04:22.090 --> 00:04:24.980
-The dispatcher still assigns the work.
+63
+00:04:35.040 --> 00:04:39.373
+A single MacBook Pro runs the simulation
+and neural inference together.
 
-87
-00:04:25.200 --> 00:04:28.840
-On this MacBook Pro, either policy
+64
+00:04:39.570 --> 00:04:43.054
+With 100 robots, that's about
+12 ticks per second.
 
-88
-00:04:28.900 --> 00:04:33.380
-ran 100 robots at about
-12 simulation ticks per second.
+65
+00:04:43.940 --> 00:04:47.903
+The robots moved more,
+yet the warehouse shipped fewer orders.
 
-89
-00:04:33.870 --> 00:04:37.850
-If orders fall behind,
-what would you change first?
+66
+00:04:48.600 --> 00:04:51.757
+Would you add robots,
+open another packing station,
 
-90
-00:04:37.910 --> 00:04:42.950
-The layout, the dispatcher,
-or the way robots move?
+67
+00:04:51.812 --> 00:04:53.494
+or reorder stock sooner?

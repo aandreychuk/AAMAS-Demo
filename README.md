@@ -2,13 +2,15 @@
 
 **An Interactive Testbed for Adaptive Multi-Agent Warehouse Operations.**
 
-[Open the interactive browser demo](https://aandreychuk.github.io/AAMAS-Demo/demo/) · [Watch the 4:44 demonstration](https://aandreychuk.github.io/AAMAS-Demo/) · [Download MOV](https://raw.githubusercontent.com/aandreychuk/AAMAS-Demo/main/docs/demo.mov) · [English captions](docs/demo.en.vtt) · [Run locally](#run-locally)
+[Open the interactive browser demo](https://aandreychuk.github.io/AAMAS-Demo/demo/) · [Watch the 4:56 demonstration](https://aandreychuk.github.io/AAMAS-Demo/) · [Download MOV](https://raw.githubusercontent.com/aandreychuk/AAMAS-Demo/main/docs/demo.mov) · [English captions](docs/demo.en.vtt) · [Run locally](#run-locally)
 
 [![Warehouse with mobile robots, storage racks and packing arms along a central conveyor](docs/warehouse.jpg)](https://aandreychuk.github.io/AAMAS-Demo/)
 
 What happens to an order when a robot carrying one of its pallets breaks down?
 Follow the tow vehicle, find out which robot takes over, and track the order
 until its box leaves the conveyor. The rest of the warehouse keeps running.
+
+English narration generated with [ElevenLabs](https://elevenlabs.io/).
 
 The default simulation starts with **100 robots, 31 packing stations and 32
 product types**. New orders arrive throughout the run. A single order can
