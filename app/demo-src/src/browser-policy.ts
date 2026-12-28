@@ -8,11 +8,11 @@ const OBS_TOKENS = 256;
 const CHAT_SLOTS = 13;
 const ACTIONS = 5;
 const sessions = new Map<string, Promise<ort.InferenceSession>>();
-type BrowserPolicySpec = { stem: string; batched: boolean };
+type BrowserPolicySpec = { file: (slots: number) => string; batched: boolean };
 // Adding another browser policy only requires an asset and one entry here.
 const browserPolicies: Record<PolicyModel, BrowserPolicySpec> = {
-  dmm: { stem: 'fastdmm-0.8m', batched: true },
-  tmm: { stem: 'agent13-tmm', batched: false },
+  dmm: { file: slots => slots === 100 ? 'fastdmm-0.8m.onnx' : `fastdmm-0.8m-${slots}.onnx`, batched: true },
+  tmm: { file: slots => `agent13-tmm-${slots}.onnx`, batched: false },
 };
 let configured = false;
 
@@ -32,7 +32,7 @@ function configureOrt(): void {
 }
 
 function modelUrl(slots: number, model: PolicyModel): URL {
-  const name = `${browserPolicies[model].stem}-${slots}.onnx`;
+  const name = browserPolicies[model].file(slots);
   return new URL(`${staticBase()}runtime/${name}`, self.location.origin);
 }
 
@@ -75,7 +75,8 @@ export async function runBrowserPolicy(
     padding[i] = id < 0 ? 1 : 0;
   }
   const spec = browserPolicies[model];
-  const feeds: Record<string, ort.Tensor> = spec.batched
+  // TMM takes two rank-2 tensors. DMM also expects a batch axis and a padding mask.
+  const feeds: Record<string, ort.Tensor> = !spec.batched
     ? {
       observations: new ort.Tensor('int64', obs, [slots, OBS_TOKENS]),
       chat: new ort.Tensor('int64', neighborIds, [slots, CHAT_SLOTS]),
@@ -88,7 +89,7 @@ export async function runBrowserPolicy(
   const result = await session.run(feeds);
   const output = result.action_probabilities;
   if (!output || output.data.length !== slots * ACTIONS) {
-    throw new Error('Unexpected browser DMM output shape.');
+    throw new Error(`Unexpected browser ${model.toUpperCase()} output shape.`);
   }
   return { values: Float32Array.from(output.data as Float32Array), nativeMs: Math.max(0.001, performance.now() - started) };
 }
