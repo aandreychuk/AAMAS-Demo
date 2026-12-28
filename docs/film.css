@@ -105,6 +105,16 @@ nav button:is([aria-current], :hover) time { color: var(--mint) }
   color: var(--mint);
   border-color: var(--mint);
 }
+.page-actions .action.primary {
+  color: #06141a;
+  border-color: var(--mint);
+  background: var(--mint);
+}
+.page-actions .action.primary:hover,
+.page-actions .action.primary:focus-visible {
+  color: #06141a;
+  background: #a0ffe9;
+}
 .readme {
   margin-top: 28px;
   padding: clamp(20px, 3vw, 38px);

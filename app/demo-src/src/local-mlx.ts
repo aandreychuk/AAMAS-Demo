@@ -1,12 +1,18 @@
 type Scene = 'warehouse' | 'maze';
 export type PolicyModel = 'dmm' | 'tmm';
 
+const STATIC_RUNTIME = import.meta.env.VITE_STATIC_RUNTIME === '1';
+
 export function isPolicyModel(value: unknown): value is PolicyModel {
   return value === 'dmm' || value === 'tmm';
 }
 
 export function modelBackend(model: PolicyModel): string {
   return model === 'tmm' ? 'MLX FP32' : 'MLX FP16';
+}
+
+export function browserRuntimeEnabled(): boolean {
+  return STATIC_RUNTIME;
 }
 
 let desiredLight = false;
@@ -56,6 +62,12 @@ export function legacyModelRuntime(model: PolicyModel): ModelRuntimeInfo {
 export async function prepareMlx(scene: Scene, slots: number, model: PolicyModel): Promise<void>;
 export async function prepareMlx(scene: Scene, slots: number, model: PolicyModel, reportBackend: true): Promise<ModelRuntimeInfo>;
 export async function prepareMlx(scene: Scene, slots: number, model: PolicyModel, reportBackend = false): Promise<void | ModelRuntimeInfo> {
+  if (STATIC_RUNTIME) {
+    if (scene !== 'warehouse') throw new Error('The static browser build supports the warehouse demo only.');
+    const { prepareBrowserPolicy } = await import('./browser-policy');
+    const ready = await prepareBrowserPolicy(slots, model);
+    return reportBackend ? ready : undefined;
+  }
   const response = await fetch(modelUrl(scene, slots, model), { signal: AbortSignal.timeout(30000) });
   if (!response.ok) throw new Error('Local MLX initialization failed (' + response.status + ')');
   // Classic and Maze retain the original prepare-only protocol.
@@ -80,6 +92,11 @@ export async function prepareMlx(scene: Scene, slots: number, model: PolicyModel
 }
 
 export async function runMlx(scene: Scene, slots: number, model: PolicyModel, observations: Int32Array, chat: Int32Array, voteNoise?: Float32Array) {
+  if (STATIC_RUNTIME) {
+    if (scene !== 'warehouse' || voteNoise) throw new Error('The static browser build supports warehouse inference only.');
+    const { runBrowserPolicy } = await import('./browser-policy');
+    return runBrowserPolicy(slots, model, observations, chat);
+  }
   const tokenBytes = observations.byteLength + chat.byteLength;
   const input = new ArrayBuffer(tokenBytes + (voteNoise?.byteLength ?? 0));
   const tokens = new Int32Array(input, 0, observations.length + chat.length);

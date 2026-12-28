@@ -106,7 +106,9 @@ export function createOrdersWorkspace(bridge: Bridge, validatePreset: (preset: S
     <div class="live-settings">
       <div class="ops-title"><h2>Live controls</h2>
       <label>Model
-        <select id="order-run-model"><option value="dmm">DMM</option><option value="tmm">TMM</option></select>
+        <select id="order-run-model">${import.meta.env.VITE_STATIC_RUNTIME === '1'
+          ? '<option value="dmm">DMM · browser</option>'
+          : '<option value="dmm">DMM</option><option value="tmm">TMM</option>'}</select>
       </label></div>
     </div>
     <h2 class="restart-heading">New run</h2>

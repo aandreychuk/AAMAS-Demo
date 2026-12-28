@@ -2,7 +2,7 @@
 
 **An interactive warehouse simulator for lifelong multi-agent pathfinding.**
 
-[Watch the 4:44 demonstration](https://aandreychuk.github.io/AAMAS-Demo/) · [Download MOV](https://raw.githubusercontent.com/aandreychuk/AAMAS-Demo/main/docs/demo.mov) · [English captions](docs/demo.en.vtt) · [Run locally](#run-locally)
+[Open the interactive browser demo](https://aandreychuk.github.io/AAMAS-Demo/demo/) · [Watch the 4:44 demonstration](https://aandreychuk.github.io/AAMAS-Demo/) · [Download MOV](https://raw.githubusercontent.com/aandreychuk/AAMAS-Demo/main/docs/demo.mov) · [English captions](docs/demo.en.vtt) · [Run locally](#run-locally)
 
 [![Warehouse with mobile robots, storage racks and packing arms along a central conveyor](docs/warehouse.jpg)](https://aandreychuk.github.io/AAMAS-Demo/)
 
@@ -28,8 +28,15 @@ require several robots, pallets and trips.
    inventory, reserves inbound buffer space and accounts for delivery time.
    Robots bring pallets to refill docks.
 
-GitHub Pages hosts the video. The interactive simulator runs locally with
-the included inference weights. No training or hosted model service is required.
+GitHub Pages hosts the video and a browser build of the interactive simulator.
+The Pages build runs DMM inference locally in the browser with ONNX Runtime Web
+and WebAssembly. The local setup additionally provides the MLX and TMM backends.
+
+The browser build is published by the `Deploy demo to GitHub Pages` workflow.
+It does not send observations to a hosted inference service. The page downloads
+the WebAssembly movement core and the checked-in DMM ONNX graph, then runs both
+simulation and inference on the visitor's device. TMM remains available in the
+local MLX/CPU setup, where its NumPy/MLX implementation is included.
 
 ## Run locally
 

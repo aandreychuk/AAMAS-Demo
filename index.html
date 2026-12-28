@@ -49,6 +49,7 @@
     <p id="notice" role="status" hidden>Having trouble playing the film? <a href="docs/demo.mp4">Open MP4</a> or <a href="docs/demo.mov">download MOV</a>.</p>
 
     <div class="page-actions" aria-label="Project resources">
+      <a class="action primary" href="demo/">Open interactive demo</a>
       <a class="action" href="https://github.com/aandreychuk/AAMAS-Demo">Source code</a>
       <a class="action" href="#readme">README</a>
       <a class="action" href="docs/demo.mp4" download>Download MP4</a>
@@ -56,9 +57,9 @@
     </div>
     <section class="readme" id="readme" aria-label="Project README">
       <div class="readme-content">
-<h1 id="mapf-operations-deck">MAPF Operations Deck</h1>
+<h1>MAPF Operations Deck</h1>
 <p><strong>An interactive warehouse simulator for lifelong multi-agent pathfinding.</strong></p>
-<p><a href="https://aandreychuk.github.io/AAMAS-Demo/">Watch the 4:44 demonstration</a> · <a href="https://raw.githubusercontent.com/aandreychuk/AAMAS-Demo/main/docs/demo.mov">Download MOV</a> · <a href="docs/demo.en.vtt">English captions</a> · <a href="#run-locally">Run locally</a></p>
+<p><a href="https://aandreychuk.github.io/AAMAS-Demo/demo/">Open the interactive browser demo</a> · <a href="https://aandreychuk.github.io/AAMAS-Demo/">Watch the 4:44 demonstration</a> · <a href="https://raw.githubusercontent.com/aandreychuk/AAMAS-Demo/main/docs/demo.mov">Download MOV</a> · <a href="docs/demo.en.vtt">English captions</a> · <a href="#run-locally">Run locally</a></p>
 <p><a href="https://aandreychuk.github.io/AAMAS-Demo/"><img alt="Warehouse with mobile robots, storage racks and packing arms along a central conveyor" src="docs/warehouse.jpg" /></a></p>
 <p>What happens to an order when a robot carrying one of its pallets breaks down?
 Follow the tow vehicle, find out which robot takes over, and track the order
@@ -66,7 +67,7 @@ until its box leaves the conveyor. The rest of the warehouse keeps running.</p>
 <p>The default simulation starts with <strong>100 robots, 31 packing stations and 32
 product types</strong>. New orders arrive throughout the run. A single order can
 require several robots, pallets and trips.</p>
-<h2 id="how-it-works">How it works</h2>
+<h2>How it works</h2>
 <ol>
 <li><strong>Dispatch.</strong> A customer requests products. The dispatcher selects a
    packing station, reserves stock, assigns pallets and robots, and chooses
@@ -80,9 +81,15 @@ require several robots, pallets and trips.</p>
    inventory, reserves inbound buffer space and accounts for delivery time.
    Robots bring pallets to refill docks.</li>
 </ol>
-<p>GitHub Pages hosts the video. The interactive simulator runs locally with
-the included inference weights. No training or hosted model service is required.</p>
-<h2 id="run-locally">Run locally</h2>
+<p>GitHub Pages hosts the video and a browser build of the interactive simulator.
+The Pages build runs DMM inference locally in the browser with ONNX Runtime Web
+and WebAssembly. The local setup additionally provides the MLX and TMM backends.</p>
+<p>The browser build is published by the <code>Deploy demo to GitHub Pages</code> workflow.
+It does not send observations to a hosted inference service. The page downloads
+the WebAssembly movement core and the checked-in DMM ONNX graph, then runs both
+simulation and inference on the visitor's device. TMM remains available in the
+local MLX/CPU setup, where its NumPy/MLX implementation is included.</p>
+<h2>Run locally</h2>
 <p>Use a recent desktop browser with WebGL, Node.js 24 or newer, pnpm 11.25.0
 and <a href="https://docs.astral.sh/uv/">uv</a> for the Python dependencies. The first
 setup downloads packages. Clone the repository and build the frontend in Bash.
@@ -94,14 +101,14 @@ bash app/build.sh
 </code></pre>
 <p>Choose one server. Keep it running while using the browser. Stop it with
 Ctrl+C. Each server serves both the built frontend and the policy endpoint.</p>
-<h3 id="apple-silicon">Apple silicon</h3>
+<h3>Apple silicon</h3>
 <pre><code class="language-sh">bash app/start.command
 </code></pre>
 <p>Open <a href="http://127.0.0.1:4191/">the simulation on port 4191</a>.
 MLX uses the integrated GPU through Metal. DMM runs in FP16 and TMM in FP32.
 The optional controller light uses the Swift compiler from the Xcode
 Command Line Tools. Set <code>FASTDMM_MLX_PORT</code> to change the port.</p>
-<h3 id="cpu">CPU</h3>
+<h3>CPU</h3>
 <pre><code class="language-sh">cd app/demo-src
 uv run --python 3.12 --with numpy node scripts/sim/cpu-policy.mjs --serve
 </code></pre>
@@ -110,7 +117,7 @@ This backend supports up to 100 robots. DMM uses ONNX Runtime Web with
 WebAssembly and TMM uses NumPy. Both evaluate the policies in FP32.
 See <a href="app/demo-src/scripts/sim/CPU_POLICY.md">CPU setup and validation</a>
 for instructions with an existing Python installation.</p>
-<h3 id="nvidia-gpu-on-windows-or-linux">NVIDIA GPU on Windows or Linux</h3>
+<h3>NVIDIA GPU on Windows or Linux</h3>
 <p>Use Python with NumPy and a CUDA-enabled build of PyTorch. From the repository
 root, the following commands also work in PowerShell without Bash. They use
 the included WebAssembly core.</p>
@@ -121,7 +128,7 @@ pnpm exec vite build --outDir ../site --emptyOutDir
 python -B scripts/sim/cuda_server.py
 </code></pre>
 <p>Open <a href="http://127.0.0.1:4193/">the simulation on port 4193</a>.</p>
-<h2 id="try-a-run">Try a run</h2>
+<h2>Try a run</h2>
 <table>
 <thead>
 <tr>
@@ -158,7 +165,7 @@ python -B scripts/sim/cuda_server.py
 </tr>
 </tbody>
 </table>
-<h3 id="interpret-the-measurements">Interpret the measurements</h3>
+<h3>Interpret the measurements</h3>
 <p>A tick is one simulation step. Speed controls and inference time affect
 wall-clock playback. Shipping time counts ticks from order placement to
 conveyor exit. Recently shipped orders and open orders describe different
@@ -170,7 +177,7 @@ by 272, from 58 to 330. The two P95 readings use shipments in the final 100
 ticks of each window. These observations describe a single recorded run.
 For comparisons, start separate runs with the same layout, seed, incoming
 orders and intervention times.</p>
-<h2 id="tests-and-research-code">Tests and research code</h2>
+<h2>Tests and research code</h2>
 <p>After the build, run these checks from the repository root.</p>
 <pre><code class="language-sh">cd app/demo-src
 pnpm run test:browser-core

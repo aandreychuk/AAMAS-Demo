@@ -7,6 +7,11 @@ resolve movement conflicts, and Babylon.js renders the resulting warehouse.
 
 ## Build and launch
 
+For the GitHub Pages build, set `VITE_STATIC_RUNTIME=1` and
+`VITE_BASE_PATH=/AAMAS-Demo/demo/` before running `bash app/build.sh`. This
+packages DMM as an ONNX Runtime Web/WASM policy and needs no local inference
+server. The Pages deployment is assembled by `.github/workflows/pages.yml`.
+
 Follow the [repository setup guide](../../README.md) for platform and Python
 requirements. From the **repository root**, install the frontend dependencies
 and build the app.

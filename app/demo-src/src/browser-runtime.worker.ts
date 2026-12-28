@@ -1,7 +1,8 @@
 import type { StartupUpdate } from './warehouse-startup';
 import { warehouseServices } from './sim/scenario.ts';
 import { WAREHOUSE_CORE_PATH, type MovementGridCore } from './sim/wasm-grid.ts';
-import { isPolicyModel, modelBackend, prepareMlx, runMlx, type PolicyModel } from './local-mlx';
+import { browserRuntimeEnabled, isPolicyModel, modelBackend, prepareMlx, runMlx, type PolicyModel } from './local-mlx';
+import { browserPolicySlots } from './browser-policy';
 import scenarioText from '../runtime/scenarios/warehouse-lifelong-44x33.scen?raw';
 import tasksText from '../runtime/scenarios/warehouse-lifelong-44x33.tasks.tsv?raw';
 import initialLayout from '../runtime/scenarios/warehouse-lifelong-44x33.layout.json';
@@ -258,6 +259,7 @@ async function loadWasm(): Promise<WasmCore> {
 }
 
 function warehousePolicySlots(count: number): number {
+  if (browserRuntimeEnabled()) return browserPolicySlots(count);
   return POLICY_BATCH_SIZES.find((slots) => count <= slots) ?? MAX_AGENTS;
 }
 

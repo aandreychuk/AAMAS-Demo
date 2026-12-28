@@ -4,7 +4,8 @@ import { DEFAULT_INBOUND } from './sim/inbound.ts';
 import { configureMovementGrid, WAREHOUSE_CORE_PATH, ManualDrive, syncFleet, type FleetCore } from './sim/wasm-grid.ts';
 import type { StartupUpdate } from './warehouse-startup';
 import { WAREHOUSE_TICK_RATE } from './sim/belt.ts';
-import { isPolicyModel, legacyModelRuntime, prepareMlx, runMlx, type PolicyModel } from './local-mlx';
+import { browserRuntimeEnabled, isPolicyModel, legacyModelRuntime, prepareMlx, runMlx, type PolicyModel } from './local-mlx';
+import { browserPolicySlots } from './browser-policy';
 import { parseScenarioStarts, warehouseConfig, warehouseStarts, type SimSettings, type WarehouseLayout } from './sim/scenario.ts';
 import { SIM_PROTOCOL, STAGE_INDEX, Simulator, type SimDelta, type SimSnapshot } from './sim/world.ts';
 import type { Pallet, SimCommand } from './sim/types.ts';
@@ -129,6 +130,7 @@ function reportInitialization(task: StartupUpdate['task'], detail: string, done 
 }
 
 function warehousePolicySlots(count: number): number {
+  if (browserRuntimeEnabled()) return browserPolicySlots(count);
   return POLICY_BATCH_SIZES.find((slots) => count <= slots) ?? MAX_AGENTS;
 }
 
