@@ -17,6 +17,12 @@ The demo supplies its own inference exports. The [ONNX metadata](app/demo-src/pu
 records the source checkpoint, model shape and validation details.
 Local build traces were removed from the ONNX metadata for distribution.
 
+The TMM policy is described in Anton Andreychuk, Valeriy Vyaltsev, Aleksandr
+Panov, Konstantin Yakovlev, and Alexey Skrynnik, *Tiny Master-Mind for
+Decentralized Multi-Agent Pathfinding via Online Distillation and Optimal
+Transport*, accepted to the AAMAS 2027 Main Track and the Findings
+proceedings. No preprint is available yet.
+
 ## Licensing
 
 The active demo uses the DMM and TMM inference policies described above.
